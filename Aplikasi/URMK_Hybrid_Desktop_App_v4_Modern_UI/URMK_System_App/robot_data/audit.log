@@ -1,0 +1,25 @@
+2026-12-05 00:43:35 SESSION_CLOSED reason=logout
+2026-12-05 00:44:13 AUTH_OK role=utama fp=0688:07fc:7312:1fcd:ad9e:dcd5
+2026-12-05 00:45:27 FLEET_SIM detail=Fleet_Operation_Key_dibuat_dan_disahkan_Owner_0688:07fc:7312:1fcd:ad9e:dcd5.
+2026-12-05 00:51:40 FLEET_SIM detail=Fleet_Key_FLEET-8EC5D8380F70_diverifikasi_dengan_Owner_signature.
+2026-12-05 00:54:21 SESSION_CLOSED reason=logout
+2026-12-05 00:57:12 AUTH_OK role=utama fp=0688:07fc:7312:1fcd:ad9e:dcd5
+2026-12-05 00:57:31 FLEET_SIM detail=Fleet_Key_FLEET-8EC5D8380F70_diverifikasi_dengan_Owner_signature.
+2026-12-05 00:57:48 SESSION_CLOSED reason=logout
+2026-12-05 00:58:28 FLEET_SIM detail=Fleet_Key_FLEET-8EC5D8380F70_diverifikasi_dengan_Owner_signature.
+2026-12-05 00:58:42 AUTH_OK role=utama fp=0688:07fc:7312:1fcd:ad9e:dcd5
+2026-12-05 01:02:28 SESSION_CLOSED reason=logout
+2026-12-05 01:02:46 AUTH_OK role=utama fp=6aa1:07da:8e50:6df1:841e:fea7
+2026-12-05 01:04:15 FLEET_SIM detail=Fleet_Key_FLEET-8EC5D8380F70_diverifikasi_dengan_Owner_signature.
+2026-12-05 01:12:46 FLEET_SIM detail=Fleet_Key_FLEET-8EC5D8380F70_diverifikasi_dengan_Owner_signature.
+2026-12-05 01:17:58 FLEET_SIM detail=Fleet_Key_FLEET-8EC5D8380F70_diverifikasi_dengan_Owner_signature.
+2026-12-05 09:34:35 AUTH_OK role=utama fp=0688:07fc:7312:1fcd:ad9e:dcd5
+2026-12-05 09:38:23 FLEET_SIM detail=Fleet_Key_FLEET-8EC5D8380F70_diverifikasi_dengan_Owner_signature.
+2026-12-05 10:25:37 FLEET_SIM detail=Fleet_Key_FLEET-8EC5D8380F70_diverifikasi_dengan_Owner_signature.
+2026-12-05 10:25:40 FLEET_SIM detail=Fleet_Key_FLEET-8EC5D8380F70_diverifikasi_dengan_Owner_signature.
+2026-12-05 11:18:14 SESSION_CLOSED reason=logout
+2026-12-05 11:19:42 FLEET_SIM detail=Fleet_Key_FLEET-8EC5D8380F70_diverifikasi_dengan_Owner_signature.
+2026-12-05 11:20:47 AUTH_OK role=utama fp=0688:07fc:7312:1fcd:ad9e:dcd5
+2026-12-05 23:10:00 AUTH_FAIL role=utama reason=passphrase/file
+2026-12-05 23:10:20 AUTH_OK role=utama fp=0688:07fc:7312:1fcd:ad9e:dcd5
+2026-12-06 10:50:22 AUTH_OK role=utama fp=0688:07fc:7312:1fcd:ad9e:dcd5

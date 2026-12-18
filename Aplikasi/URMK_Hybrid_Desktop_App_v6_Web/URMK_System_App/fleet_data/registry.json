@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "robots": [
+    {
+      "robot_id": "ROBOT-A19AEB811C",
+      "name": "Robot",
+      "identity_fp": "6d1a:ae05:ca40:efa3:ddb2:294c",
+      "public_pem": "LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUNvd0JRWURLMlZ3QXlFQXZaZ1N1RFpKTmxwVTV6MjhIeW1YaDRjRlJpaTQydFRsaG4zOTdJWnJEZEk9Ci0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLQo=",
+      "x": 1,
+      "y": 1,
+      "status": "LOCKED",
+      "task": "Standby",
+      "authorization": null,
+      "distance": 0,
+      "battery": 100,
+      "created_at": 1796577932
+    }
+  ],
+  "revoked_fleets": [],
+  "revoked_robots": [
+    "ROBOT-C165A70E7B"
+  ]
+}

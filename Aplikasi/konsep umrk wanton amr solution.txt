@@ -1,0 +1,132 @@
+Saya sudah menelusuri kembali konsep kunci USB dalam film **Chappie (2015)**. Menurut saya, konsep tersebut justru sangat relevan untuk pengembangan URMK. Namun, ada satu hal penting: fungsi USB dalam film sedikit berbeda dari gambaran bahwa satu flashdisk harus selalu terhubung agar semua robot dapat beroperasi.
+
+## **1. Bagaimana sistem USB dalam film Chappie bekerja?**
+
+[Full-Size CHAPPiE Title Character Robot with Replica Head |          CHAPPIE (2015)](https://images.openai.com/static-rsc-4/4xj47QyKAni-DFs1bQBlKQCGIrg4t7sTh-I0pTHNTikzhZ64_YgGo6unQe7xN5TvmqlwZjTlv_K7StK_zi9m4DxSC7hpKVFbrVVPsJ7rirUPpBP6v-PuuEhK7R7Mf9eesURhIEATPXiAu1MP1RQR3SZghbDn89spNQ8qGn3LFhw?purpose=inline)
+
+[10 Years Ago, Neill Blomkamp's Underrated Sci-Fi Flop Was Ahead Of Its Time](https://images.openai.com/static-rsc-4/h1LFyhonUx4X1QwNXX3CGGUll-xQ0NPi2mAUYgA_UGQJt6vPeubBhg8b6IW63Wo_m-1vQvjr10xnDwOmCPRp0c3Izux1bGod11RHsu9Con-5Q-yX7TNrKQI4uJKaUjTR3dWEsugDscbHkzOWiH7uUeS-vKxfJGJyMbfuupoW9yE?purpose=inline)
+
+[Asylum for Nerds: Character Analysis: Vincent Moore](https://images.openai.com/static-rsc-4/mOvrrPuM75y4Hg-aub3nfPCYUwXiPmyHgUttQFTcb1YBtcg7VYTrOh2_iYeYUchciq4jlkTtXcL80S8sEkzj7eJ10NHqrQkAVAKeGzfpo6m7n3zvNoiBmWYFF8gQ-TtyAUS4bLCpvs5-wCMzqSL2u6ppuMdOvOMaIpN90SN4Mhg?purpose=inline)
+
+8
+
+Dalam film, USB tersebut disebut **Guard Key**. Fungsinya adalah memberikan akses khusus untuk memasang atau memperbarui perangkat lunak robot Scout. Film menggambarkannya sebagai bagian dari sistem keamanan Tetravaal yang membatasi siapa yang boleh memperbarui software robot.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.springfieldspringfield.co.uk\&sz=32)
+
+SS+1
+
+
+
+Ada beberapa hal yang perlu kita perhatikan:
+
+- Guard Key bukan remote control untuk mengendalikan gerakan robot setiap saat.
+- Kunci tersebut digunakan untuk mengakses fungsi pembaruan software.
+- Vincent berhasil mendapatkan akses menggunakan Guard Key, lalu mengunggah virus yang melumpuhkan robot-robot Scout.&#x20;
+
+  [image](https://www.google.com/s2/favicons?domain=https://www.springfieldspringfield.co.uk\&sz=32)
+
+  SS+1
+
+
+
+Artinya, film tersebut juga memperlihatkan risiko besar: **satu kunci yang mempunyai kewenangan terlalu luas bisa menjadi titik kegagalan seluruh armada robot.**
+
+## **2. Konsep yang menurut saya harus kita ambil untuk URMK**
+
+Saya menyarankan URMK menggunakan konsep **Universal Master Key**: satu flashdisk Owner yang mempunyai kewenangan untuk mengotorisasi banyak robot, tetapi setiap robot tetap mampu menjalankan tugasnya secara mandiri.
+
+## **Arsitektur URMK yang disarankan**
+
+[Clé USB sécurisée avec clavier | USB-A 3.2 Gen 1 | 128 Go | Verbatim](https://images.openai.com/static-rsc-4/kFRaePS6PemQ5_HpoAo4XhCSZWw31g-RYrmnpZCa36DY3S2Av33r8YUGSA6BkQbt6-bpWetZeJt9O8EatiknRYrLeaBoPTyihdUnu_oBOdYOxwZuX9EBGWMnKcF8Bz13rAWro_SwSw99HYFToN_X_ymjQmLPFLRaSkL_XF0R0Cw?purpose=inline)
+
+**USB MASTER KEY — OWNER**
+
+Identitas kriptografis dan kunci privat Owner
+
+Autentikasi dan tanda tangan digital
+
+**ROBOT A**
+
+Authorized
+
+Sesi tersimpan lokal
+
+**ROBOT B**
+
+Authorized
+
+Sesi tersimpan lokal
+
+**ROBOT C**
+
+Authorized
+
+Sesi tersimpan lokal
+
+**Prinsip utama**
+
+USB memberikan otorisasi. Robot menyimpan status otorisasi dan menjalankan tugas secara mandiri setelah USB dilepas.
+
+Bayangkan Anda mempunyai 100 robot. Anda cukup memiliki satu USB Master Key. Anda bisa menggunakannya untuk memberikan otorisasi kepada robot A, B, C, dan seterusnya.
+
+Setelah masing-masing robot berhasil diverifikasi, USB boleh dilepas. Semua robot tetap dapat beroperasi tanpa harus terus-menerus terhubung ke USB tersebut.
+
+## **3. Saya ingin membagi fungsi Master Key menjadi beberapa tingkat**
+
+| Tingkat                            | Kewenangan                                    |
+| ---------------------------------- | --------------------------------------------- |
+| Level 1 — Owner Authentication     | Membuktikan identitas Owner                   |
+| Level 2 — Robot Authorization      | Memberikan izin kepada robot untuk beroperasi |
+| Level 3 — Configuration            | Mengubah konfigurasi dan software robot       |
+| Level 4 — Fleet Management         | Mengelola seluruh robot                       |
+| Level 5 — Emergency Administration | Mengelola prosedur darurat dan pemulihan      |
+
+Tidak semua tingkatan harus diberikan kepada operator biasa. Kewenangan tertinggi hanya boleh dimiliki Owner.
+
+**Catatan keamanan:** kunci privat sebaiknya tidak sekadar berupa file biasa yang bisa disalin. Lebih baik menggunakan USB dengan komponen kriptografi yang dapat menandatangani tantangan autentikasi tanpa mengeluarkan kunci privatnya.
+
+## **4. Perbedaan Chappie dan URMK**
+
+| Konsep       | Chappie                                          | URMK yang dirancang                                         |
+| ------------ | ------------------------------------------------ | ----------------------------------------------------------- |
+| Kunci utama  | Guard Key USB                                    | Owner Master Key                                            |
+| Fungsi       | Akses pembaruan software                         | Autentikasi dan otorisasi                                   |
+| Banyak robot | Mengakses sistem robot Tetravaal                 | Satu Owner dapat mengotorisasi banyak robot                 |
+| USB dilepas  | Bukan alat kendali gerak terus-menerus           | Robot tetap beroperasi                                      |
+| Risiko       | Penyalahgunaan Guard Key bisa melumpuhkan armada | Dibatasi dengan kewenangan, verifikasi dan pencabutan kunci |
+
+Ada satu pengembangan yang menurut saya sangat penting: ketika Owner mencabut atau kehilangan USB, robot yang sudah mendapat otorisasi tidak otomatis berhenti. Namun, USB yang hilang harus bisa dinonaktifkan untuk mencegah autentikasi baru. Robot yang sedang offline memerlukan mekanisme pembaruan daftar pencabutan ketika kembali terhubung.
+
+## **5. Rekomendasi saya untuk rancangan final URMK**
+
+Saya ingin kita menetapkan empat prinsip:
+
+1. **One Master Key, Multiple Robots:** satu USB Owner bisa mengotorisasi banyak robot.
+2. **Independent Robot Operation:** setiap robot dapat beroperasi mandiri setelah otorisasi.
+3. **Owner Absolute Authority:** Owner memiliki kewenangan tertinggi untuk konfigurasi, pengelolaan, dan pencabutan otorisasi.
+4. **Secure Fleet Management:** satu kunci tidak boleh menjadi satu titik kegagalan yang bisa melumpuhkan seluruh armada akibat kesalahan atau pencurian.
+
+Untuk perintah yang berisiko tinggi, seperti perubahan firmware atau tindakan berbahaya, saya menyarankan autentikasi tambahan dan persetujuan terpisah. Emergency Stop tetap harus independen dari USB.
+
+## **6. Sebelum kita mengubah kode URMK, saya ingin memastikan satu keputusan desain**
+
+Menurut saya, ada dua kemungkinan sistem Master Key:
+
+**Model otorisasi Master Key**
+
+**A. Master Key langsung**
+
+USB digunakan untuk mengotorisasi robot. Setiap robot menerima izin operasi yang tersimpan secara lokal. Pengelolaan lanjutan memerlukan Master Key kembali.
+
+**B. Master Key Hybrid (rekomendasi saya)**
+
+USB dapat mengotorisasi banyak robot, mengelola konfigurasi, memperbarui software, dan mencabut izin. Robot tetap mandiri saat USB dilepas.
+
+**C. Master Key Fleet Control**
+
+USB menjadi identitas utama untuk pengelolaan seluruh armada, termasuk penerbitan otorisasi bertingkat untuk robot dan operator lain.
+
+Tetapkan model URMK
+
+**Pilihan saya adalah B — Master Key Hybrid.** Menurut saya, ini paling mendekati gagasan satu kunci utama seperti dalam Chappie, tetapi lebih aman dan realistis untuk diterapkan pada robot sungguhan.

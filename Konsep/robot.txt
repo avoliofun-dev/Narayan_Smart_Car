@@ -1,0 +1,48 @@
+
+
+TYPE HELP FOR COMMANDS
+FACE: normal, happy, sad, angry
+FACE: curious, sleepy, think
+GAZE: lookleft, lookright, center, idle
+INFO: identity, memory, wifi
+URMK: urmk.hello | urmk.info |  <nonce_hex>
+RENAME: setname <new name>
+CONFIG: setprofile <name>
+CONFIG: setidle on | setidle off
+WIFI  : setwifi <ssid>|<password> , clearwifi
+LINK  : pairkey , resetkey
+HELP: help
+
+ NARAYAN AI ROBOT CORE v3.3
+ URMK LINK: USB / WIFI / BT
+==========================
+
+===== DEVICE IDENTITY =====
+ROBOT NAME : Wangsa
+ROBOT ID   : NR-F4BF2234E3EC
+FIRMWARE   : CORE v3.3
+===========================
+
+===== PERMANENT LOCAL MEMORY =====
+NVS NAMESPACE : narayan
+DEVICE NAME   : Wangsa
+DEVICE ID     : NR-F4BF2234E3EC
+FIRMWARE      : CORE v3.3
+PROFILE       : narendrawangsa
+AUTO IDLE CFG : ON
+LINK KEY      : TERSIMPAN (lihat: pairkey, hanya USB)
+STORAGE       : ESP32 NVS / Preferences
+==================================
+BLUETOOTH : NARAYAN-E3EC
+SYSTEM READY
+FACE ENGINE ACTIVE
+URMK LINK READY
+TYPE HELP FOR COMMANDS
+
+4ad608be667066b88f3b88991725a8c8
+
+
+Jalur	Perintah
+Bluetooth	py -3 narayan_brain.py --port COM5 --otak ollama
+USB	py -3 narayan_brain.py --port COM3 --otak ollama
+WiFi	py -3 narayan_brain.py --robot 192.168.x.x --otak ollama

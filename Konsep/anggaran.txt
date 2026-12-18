@@ -1,0 +1,276 @@
+# **Rencana Anggaran Biaya (RAB) AMR pengangkut troli cage 500 kg**
+
+Saya susun anggaran untuk **satu unit AMR industri**, termasuk modifikasi troli, sistem penggerak, navigasi otomatis, keselamatan, docking, baterai, fabrikasi, instalasi, dan pengujian.
+
+Anggaran ini bukan hanya biaya membeli komponen. Saya juga masukkan biaya pengerjaan mekanik, kelistrikan, pemrograman, integrasi, dan cadangan biaya agar kita bisa memperkirakan kebutuhan dana sampai robot siap diuji di area pabrik.
+
+**Dasar desain yang digunakan:**
+
+- Troli cage: 130 × 90 cm.
+- Muatan barang: 500 kg.
+- Roda troli: 4 caster, diameter 120 mm.
+- AMR: konsep under-ride, masuk dari sisi pendek.
+- Penggerak: dua roda independen, differential drive.
+- Kecepatan target: 0,5–1 m/s.
+- Navigasi: LiDAR SLAM, tanpa garis pemandu.
+- Jarak perjalanan: 200 meter sekali jalan, kembali kosong.
+- Operasi: minimal 40 siklus per hari.
+- Lantai: beton halus.
+- AMR tidak mengangkat troli; roda troli tetap menopang beban.
+
+Semua angka di bawah akan diperlakukan sebagai **estimasi anggaran awal dalam rupiah**, bukan penawaran harga vendor atau spesifikasi komponen yang sudah final.
+
+## **1. Estimasi total dana**
+
+Estimasi satu unit AMR lengkap untuk pengembangan dan pengujian industri
+
+# **Rp250–475 juta**
+
+Anggaran perencanaan, belum penawaran vendor
+
+Target dana tengah untuk perencanaan awal
+
+# **± Rp350 juta**
+
+Termasuk cadangan risiko sekitar 15%. Belum termasuk pajak dan biaya sertifikasi formal pihak ketiga apabila diwajibkan.
+
+Rentang ini sengaja cukup lebar karena motor, gearbox, safety scanner, dan kapasitas baterai belum bisa dipilih secara final sebelum perhitungan mekanis dan uji beban.
+
+## **2. Rincian seluruh anggaran**
+
+### **A. Mekanik AMR dan modifikasi troli**
+
+| Komponen / pekerjaan                               | Estimasi         |
+| -------------------------------------------------- | ---------------- |
+| Rangka chassis AMR, baja dan material              | Rp5–9 jt         |
+| Pemotongan, las, machining chassis                 | Rp3–5 jt         |
+| Dua roda penggerak dan hub                         | Rp2–4 jt         |
+| Roda pendukung AMR dan dudukan                     | Rp1–2 jt         |
+| Modifikasi rangka bawah troli cage                 | Rp6–12 jt        |
+| Empat caster heavy-duty troli (jika perlu diganti) | Rp2–4 jt         |
+| Mekanisme docking dan pengunci mekanis             | Rp2–5 jt         |
+| Cover, pelindung, bracket dan baut                 | Rp1,5–3 jt       |
+| **Subtotal A**                                     | **Rp22,5–44 jt** |
+
+Catatan: modifikasi troli harus mempertahankan kekuatan struktur untuk muatan 500 kg. Harga roda tidak boleh menjadi dasar pemilihan tanpa memeriksa kapasitas beban aktual dan diameter roda 120 mm yang sudah ada.
+
+### **B. Sistem motor dan penggerak**
+
+| Komponen                                      | Estimasi       |
+| --------------------------------------------- | -------------- |
+| 2 motor servo industri dengan encoder dan rem | Rp16–28 jt     |
+| 2 servo drive                                 | Rp8–14 jt      |
+| 2 gearbox reduksi                             | Rp4–8 jt       |
+| Coupling, poros, bearing dan dudukan motor    | Rp2–4 jt       |
+| **Subtotal B**                                | **Rp30–54 jt** |
+
+Motor 1 kW per sisi hanya digunakan sebagai kelas komponen untuk menyusun anggaran, bukan keputusan daya final. Motor harus dipilih berdasarkan torsi roda, rasio gearbox, kecepatan, beban gabungan, dan duty cycle.
+
+### **C. Komputer, navigasi dan sensor**
+
+| Komponen                             | Estimasi         |
+| ------------------------------------ | ---------------- |
+| Industrial computer / komputer ROS 2 | Rp8–18 jt        |
+| LiDAR navigasi 2D                    | Rp6,7–11 jt      |
+| IMU dan encoder tambahan             | Rp2–4 jt         |
+| Sensor docking dan sensor jarak      | Rp1,5–3 jt       |
+| Kamera tambahan (opsional)           | Rp1–3 jt         |
+| Wi-Fi / komunikasi dan antena        | Rp0,8–1,5 jt     |
+| **Subtotal C**                       | **Rp20–40,5 jt** |
+
+Sebagai patokan harga yang ditemukan, RPLiDAR S2 ditawarkan sekitar Rp6,704 juta dan Raspberry Pi 5 kit 8 GB sekitar Rp6 juta. Untuk AMR industri, komputer industri lebih layak dipertimbangkan daripada mengandalkan Raspberry Pi sebagai komputer utama produksi.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://khurslabs.com\&sz=32)
+
+khurslabs.com+1
+
+
+
+### **D. Sistem keselamatan industri**
+
+| Komponen                              | Estimasi            |
+| ------------------------------------- | ------------------- |
+| 2 safety laser scanner industri       | Rp40–90 jt          |
+| Safety PLC / safety controller        | Rp6–15 jt           |
+| Emergency stop dan bumper keselamatan | Rp2–4 jt            |
+| Lampu peringatan dan buzzer           | Rp0,8–1,5 jt        |
+| Kabel dan komponen keselamatan        | Rp1–2 jt            |
+| **Subtotal D**                        | **Rp49,8–112,5 jt** |
+
+Bagian ini jangan dipangkas hanya untuk menghemat biaya. Safety laser scanner harus benar-benar produk keselamatan yang sesuai, bukan LiDAR navigasi biasa. Harga scanner sangat bergantung merek, tipe, konfigurasi field, dan distributor.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://armadaperkasanusantara.co.id\&sz=32)
+
+Armada Perkasa Nusantara
+
+
+
+### **E. Baterai dan kelistrikan**
+
+| Komponen                                                | Estimasi         |
+| ------------------------------------------------------- | ---------------- |
+| Baterai LiFePO4 kelas 48 V 100 Ah                       | Rp15,5–19 jt     |
+| BMS / proteksi baterai sesuai kebutuhan                 | Rp1–3 jt         |
+| Battery contactor, fuse, pre-charge dan distribusi daya | Rp2–4 jt         |
+| Charger baterai                                         | Rp3–6 jt         |
+| DC-DC converter 48 V ke 24 V / 12 V                     | Rp1–2 jt         |
+| **Subtotal E**                                          | **Rp22,5–34 jt** |
+
+Harga publik baterai 48 V 100 Ah yang ditemukan berkisar Rp15,5–17,2 juta pada beberapa penyedia. Namun kita wajib memastikan kemampuan arus discharge kontinu dan peak, komunikasi BMS, dimensi fisik, serta garansi sebelum memilih.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.cubebatt.com\&sz=32)
+
+CUBEBATT+1
+
+
+
+### **F. Docking, identifikasi dan komunikasi stasiun**
+
+| Komponen                                       | Estimasi        |
+| ---------------------------------------------- | --------------- |
+| QR / barcode scanner                           | Rp1–2 jt        |
+| Sistem pengunci otomatis dan sensor konfirmasi | Rp1,5–3 jt      |
+| Charging dock dan kontak pengisian             | Rp2–4 jt        |
+| Tombol panggil pada stasiun                    | Rp1–2 jt        |
+| ESP32 / PLC kecil untuk stasiun                | Rp1–2 jt        |
+| Jaringan dan instalasi komunikasi              | Rp1–3 jt        |
+| **Subtotal F**                                 | **Rp7,5–16 jt** |
+
+### **G. Pemrograman dan integrasi**
+
+| Pekerjaan                                  | Estimasi       |
+| ------------------------------------------ | -------------- |
+| Desain mekanik, gambar CAD dan perhitungan | Rp8–15 jt      |
+| ROS 2, SLAM dan pemetaan                   | Rp8–15 jt      |
+| Navigasi otomatis dan obstacle avoidance   | Rp7–12 jt      |
+| Integrasi motion controller dan motor      | Rp5–10 jt      |
+| Sistem docking dan identifikasi troli      | Rp3–6 jt       |
+| Sistem panggil stasiun dan task manager    | Rp3–7 jt       |
+| **Subtotal G**                             | **Rp34–65 jt** |
+
+Software ROS 2, SLAM Toolbox, dan Nav2 dapat menggunakan perangkat lunak open-source. Anggaran di sini adalah biaya rekayasa, konfigurasi, pemrograman, dan integrasi, bukan biaya lisensi software tersebut.
+
+### **H. Perakitan, pengujian dan commissioning**
+
+| Pekerjaan                                 | Estimasi       |
+| ----------------------------------------- | -------------- |
+| Perakitan mekanik dan kelistrikan         | Rp5–9 jt       |
+| Kalibrasi dan pengujian tanpa beban       | Rp2–4 jt       |
+| Pengujian beban bertahap sampai 500 kg    | Rp3–6 jt       |
+| Pengujian rute, docking dan keselamatan   | Rp3–6 jt       |
+| Transportasi, instalasi dan commissioning | Rp2–4 jt       |
+| **Subtotal H**                            | **Rp15–29 jt** |
+
+## **3. Rekapitulasi RAB**
+
+Berikut rekapitulasi dari delapan kelompok biaya di atas.
+
+| Kelompok                     | Anggaran minimum | Anggaran maksimum |
+| ---------------------------- | ---------------- | ----------------- |
+| A. Mekanik                   | Rp22,5 jt        | Rp44 jt           |
+| B. Motor dan penggerak       | Rp30 jt          | Rp54 jt           |
+| C. Komputer dan navigasi     | Rp20 jt          | Rp35 jt           |
+| D. Keselamatan               | Rp52 jt          | Rp116 jt          |
+| E. Baterai dan kelistrikan   | Rp23,5 jt        | Rp34 jt           |
+| F. Docking dan stasiun       | Rp10,5 jt        | Rp21 jt           |
+| G. Pemrograman dan integrasi | Rp36 jt          | Rp70 jt           |
+| H. Perakitan dan pengujian   | Rp21 jt          | Rp39 jt           |
+| **Subtotal**                 | **Rp215,5 jt**   | **Rp413 jt**      |
+| Cadangan risiko 15%          | Rp32,3 jt        | Rp62 jt           |
+| **Total anggaran**           | **Rp247,8 jt**   | **Rp475 jt**      |
+
+Jadi, angka perencanaan yang saya rekomendasikan tetap **Rp250–475 juta**, dengan target pengendalian anggaran sekitar **Rp350 juta**.
+
+## **4. Biaya tambahan yang perlu disiapkan**
+
+Ada beberapa biaya yang belum tentu muncul dalam semua proyek, tetapi sebaiknya tidak dilupakan.
+
+| Kebutuhan tambahan                                | Estimasi            |
+| ------------------------------------------------- | ------------------- |
+| Baterai 48 V 200 Ah sebagai peningkatan kapasitas | Tambahan Rp14–22 jt |
+| Suku cadang motor, sensor, roda dan konektor      | Rp3–8 jt            |
+| Perbaikan jalur lantai / area docking             | Rp2–10 jt           |
+| Infrastruktur Wi-Fi tambahan di area pabrik       | Rp1–5 jt            |
+| Pengujian atau penilaian keselamatan pihak ketiga | Perlu penawaran     |
+| Pajak, ongkir komponen dan bea impor jika ada     | Sesuai transaksi    |
+
+**Penting soal baterai:** kebutuhan 40 siklus per hari berarti jarak perjalanan minimal 16 km per hari. Baterai 48 V 100 Ah menyimpan energi nominal sekitar 4,8 kWh, tetapi belum dapat dipastikan cukup untuk target operasi tersebut. Kita perlu mengukur konsumsi daya prototipe dan memperhitungkan waktu pengisian serta cadangan energi. Pilihan 200 Ah perlu dipertimbangkan jika hasil pengujian menunjukkan kapasitas 100 Ah kurang.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://amsanelectronics.com\&sz=32)
+
+AMSAN ELECTRONICS+1
+
+
+
+## **5. Biaya operasional dan perawatan**
+
+Untuk menghitung biaya kepemilikan, saya juga menyarankan menyiapkan anggaran rutin:
+
+| Kebutuhan                             | Anggaran per tahun      |
+| ------------------------------------- | ----------------------- |
+| Pemeriksaan mekanik dan pengencangan  | Rp1–2 jt                |
+| Pemeriksaan roda, bearing dan gearbox | Rp1–3 jt                |
+| Pemeriksaan kelistrikan dan konektor  | Rp1–2 jt                |
+| Pemeriksaan baterai dan charger       | Rp0,5–1,5 jt            |
+| Cadangan penggantian komponen kecil   | Rp2–4 jt                |
+| **Total perawatan indikatif**         | **Rp5,5–12,5 jt/tahun** |
+
+Ini belum termasuk penggantian baterai, kerusakan besar, listrik pengisian, atau tenaga operator. Biaya listrik baru bisa dihitung setelah konsumsi energi per kilometer diketahui.
+
+## **6. Tahapan pengeluaran dana**
+
+Jangan mengeluarkan seluruh dana sekaligus. Saya menyarankan pembayaran berdasarkan keberhasilan setiap tahap.
+
+## **Rencana pencairan dana**
+
+1. **Tahap 1 — Desain dan perhitungan**
+   # **Rp10–18 juta**
+   Gambar CAD, analisis beban, ukuran rangka, pemilihan roda dan rancangan docking.
+2. **Tahap 2 — Pembuatan mekanik**
+   # **Rp25–40 juta**
+   Chassis AMR, modifikasi troli, roda, dudukan motor dan mekanisme pengunci.
+3. **Tahap 3 — Motor dan kelistrikan**
+   # **Rp45–70 juta**
+   Motor, gearbox, driver, baterai, charger dan panel listrik.
+4. **Tahap 4 — Navigasi dan komputer**
+   # **Rp20–40 juta**
+   Komputer, LiDAR, IMU, encoder dan sensor.
+5. **Tahap 5 — Keselamatan**
+   # **Rp50–115 juta**
+   Safety scanner, safety controller, emergency stop dan pengujian.
+6. **Tahap 6 — Software dan integrasi**
+   # **Rp35–70 juta**
+   ROS 2, navigasi, docking, manajemen tugas dan komunikasi stasiun.
+7. **Tahap 7 — Uji akhir dan commissioning**
+   # **Rp15–30 juta**
+   Uji beban, rute 200 meter, operasi berulang dan penyempurnaan.
+
+Ini adalah pembagian dana berdasarkan tahapan kerja. Nilai tahap dapat berubah setelah penawaran vendor; cadangan 15% disimpan terpisah dan tidak langsung dibelanjakan.
+
+## **7. Keputusan teknis yang belum boleh dikunci**
+
+Ada empat hal yang dapat mengubah anggaran secara signifikan:
+
+1. **Ukuran AMR:** lebar AMR 90 cm sama dengan lebar luar troli 90 cm. Kita harus memastikan lebar kolong aktual atau memperkecil chassis.
+2. **Berat kosong troli:** belum diketahui, padahal motor harus menggerakkan berat troli ditambah muatan 500 kg.
+3. **Kekuatan dan jenis caster:** roda 120 mm yang ada belum tentu cocok untuk menarik beban berat secara berulang.
+4. **Kapasitas baterai dan motor:** perlu perhitungan torsi, arus, konsumsi energi, serta pengujian beban.
+
+Keselamatan kendaraan juga harus dinilai berdasarkan ISO 3691-4 dan penilaian risiko aplikasi. Sistem keselamatan bukan sekadar memasang sensor, tetapi harus memastikan kendaraan dapat berhenti dengan aman pada kondisi operasional yang sebenarnya.
+
+## **8. Kesimpulan anggaran**
+
+Target dana proyek yang saya sarankan
+
+# **Rp350.000.000**
+
+**Untuk pengembangan satu unit AMR industri pengangkut troli 500 kg.**
+
+- Anggaran minimum perencanaan: Rp250 juta.
+- Target dana realistis: Rp350 juta.
+- Batas atas perencanaan: Rp475 juta.
+- Biaya perawatan indikatif: Rp5,5–12,5 juta per tahun.
+
+**Rekomendasi saya:** jangan langsung membeli motor, LiDAR, atau baterai. Keluarkan dana tahap pertama untuk menyelesaikan gambar mekanik dan perhitungan beban. Itu akan mencegah kita membeli komponen mahal yang ternyata tidak cocok dengan ukuran troli.
+
+Saya juga bisa menyusun RAB ini menjadi dokumen Excel yang berisi jumlah komponen, harga satuan, subtotal otomatis, anggaran minimum–maksimum, dan kolom harga penawaran vendor agar bisa digunakan saat meminta penawaran kepada pemasok.

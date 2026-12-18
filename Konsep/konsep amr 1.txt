@@ -1,0 +1,856 @@
+Menurut saya, konsep yang Anda rancang sangat menarik dan sudah masuk kategori AMR industri (Autonomous Mobile Robot) untuk mengangkut troli hingga 500 kg.
+
+Saya menyarankan kita membangunnya sebagai kendaraan pengangkut otonom yang bekerja seperti sistem logistik di pabrik atau gudang modern. Bukan sekadar robot yang mengikuti garis, tetapi robot yang bisa mengetahui posisinya, mencari troli, mengenali identitas troli, mengambil atau mengunci troli, mengantarnya ke tujuan, kemudian kembali ke terminal secara mandiri.
+
+Ada satu hal penting: dengan muatan 500 kg, keselamatan mekanik, sistem pengereman, sensor keselamatan, dan pengendalian motor harus dirancang sejak awal. Raspberry Pi atau PLC saja tidak cukup untuk menjamin kendaraan aman.
+1. AGV atau AMR?
+
+
+
+
+
+
+
+
+
+
+AGV (Automated Guided Vehicle)
+
+Kendaraan otomatis yang umumnya mengikuti jalur yang sudah ditentukan, misalnya magnetic tape, QR marker, atau jalur navigasi tetap.
+
+
+
+
+
+
+
+
+
+
+
+AMR (Autonomous Mobile Robot)
+
+Robot yang dapat memetakan lingkungan, menentukan posisi, merencanakan rute, dan menyesuaikan perjalanan berdasarkan kondisi sekitarnya.
+
+
+Rekomendasi: AMR
+Untuk kebutuhan Anda, saya memilih AMR karena:
+- Tidak membutuhkan garis khusus di lantai.
+- Bisa menentukan posisi menggunakan LiDAR SLAM.
+- Bisa menuju koordinat terminal dan tujuan.
+- Bisa mencari titik troli.
+- Bisa menghindari penghalang.
+- Bisa menerima perintah panggilan dari beberapa titik.
+- Bisa mengubah rute jika jalur utama terhalang.
+Kendaraan Anda bisa disebut AMR dengan sistem pengangkutan troli otomatis dan docking otomatis.
+2. Gambaran fisik kendaraan
+Dimensi yang Anda tentukan:
+Desain dasar AMR
+PANJANG
+130 cm
+
+LEBAR
+90 cm
+
+TINGGI
+30 cm
+
+MUATAN TARGET
+500 kg
+
+
+
+
+
+
+
+
+
+
+wellwit.com.cn
+
+
+Referensi visual konsep kendaraan low-profile untuk masuk ke bawah troli.
+Saya menyarankan desain kendaraan berbentuk persegi panjang dengan bagian atas rendah, sehingga dapat masuk ke bawah rangka troli.
+
+Pembagian komponen:
+
+
+
+
+
+
+
+
+tensen.ca
+
+
+Bagian	Fungsi
+Rangka baja	Menopang beban dan komponen
+Roda penggerak	Menggerakkan dan memutar AMR
+Roda penyeimbang	Menjaga kestabilan
+Motor dan gearbox	Memberikan torsi
+Sistem pengunci	Mengunci troli
+Baterai	Sumber energi
+LiDAR	Pemetaan dan deteksi objek
+Komputer utama	Navigasi dan keputusan
+Safety scanner	Perlindungan area berbahaya
+
+Catatan penting: tinggi 30 cm harus diperjelas apakah termasuk tinggi rangka, sensor, dan roda. Kita juga harus memastikan bagian bawah troli memiliki ruang yang cukup untuk kendaraan masuk dan keluar.
+3. Sistem gerakan: bagaimana AMR bisa berputar 90 derajat?
+Ini salah satu bagian terpenting dari desain kita.
+
+Saya tidak menyarankan sistem kemudi seperti mobil yang menggunakan roda depan untuk membelok. Saya lebih menyarankan Differential Drive.
+
+
+
+
+
+
+
+
+
+
+Differential Drive
+
+Dua roda penggerak independen. Kiri dan kanan dapat berputar dengan kecepatan berbeda.
+
+
+
+
+
+
+
+
+
+
+
+Mecanum Drive
+
+Empat roda khusus yang memungkinkan gerakan menyamping, diagonal, dan rotasi.
+
+
+Pilihan saya: Differential Drive untuk prototipe pertama.
+
+Cara kerjanya:
+Perintah	Motor kiri	Motor kanan
+Maju	Maju	Maju
+Mundur	Mundur	Mundur
+Belok kiri	Lebih lambat	Lebih cepat
+Belok kanan	Lebih cepat	Lebih lambat
+Putar di tempat	Mundur	Maju
+Putar 90° kiri	Mundur terukur	Maju terukur
+
+Misalnya:
+- Roda kiri berputar ke belakang.
+- Roda kanan berputar ke depan.
+- Kedua roda berputar dengan kecepatan yang sama.
+- Badan AMR berputar pada pusatnya.
+Dengan demikian kendaraan dapat berputar 90°, 180°, bahkan 360° tanpa membutuhkan ruang untuk berbelok seperti mobil.
+
+Namun ada catatan mekanis: roda caster dapat mengalami gesekan saat berputar di tempat. Dengan beban 500 kg, kita perlu menghitung posisi roda, distribusi berat, kemampuan lantai, dan torsi putar. Jangan menganggap kendaraan pasti bisa berputar hanya karena motor mampu memutarkan roda.
+4. NEMA 34 atau motor lain?
+Anda menyebut NEMA 34. Ini adalah ukuran standar muka motor stepper, bukan jaminan bahwa motor memiliki torsi dan kemampuan mengangkut 500 kg.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+8
+
+
+
+
+
+
+
+
+
+
+
+Perbandingan pilihan:
+Jenis motor	Kelebihan	Kekurangan
+NEMA 34 stepper	Kontrol posisi relatif mudah	Torsi menurun pada kecepatan tinggi, bisa kehilangan langkah
+Closed-loop stepper	Ada encoder untuk mendeteksi kesalahan posisi	Tetap perlu pemeriksaan torsi kontinu dan gearbox
+DC geared motor + encoder	Relatif sederhana	Harus memilih motor dan driver industri yang tepat
+AC servo + gearbox	Kontrol kecepatan dan torsi presisi	Biaya dan integrasi lebih tinggi
+
+Rekomendasi saya
+Gunakan dua motor servo industri dengan gearbox, encoder, dan rem elektromagnetik yang dirancang untuk menahan kendaraan saat kehilangan daya.
+
+Untuk kapasitas 500 kg, saya belum akan menentukan ukuran motor hanya dari angka NEMA 34.
+
+Kita perlu menghitung:
+1. Berat AMR sendiri.
+2. Berat troli dan barang.
+3. Diameter roda.
+4. Kecepatan maksimum.
+5. Kemiringan lantai.
+6. Percepatan dan perlambatan.
+7. Gesekan roda dengan lantai.
+8. Kemampuan berhenti pada kondisi darurat.
+Sebagai ilustrasi, jika total berat kendaraan beserta muatannya 650 kg, gaya yang diperlukan untuk berjalan di lantai datar berbeda jauh dengan gaya yang diperlukan saat melewati tanjakan atau melakukan putaran di tempat.
+
+Jangan memilih motor berdasarkan holding torque saja. Perlu kurva torsi terhadap RPM, rating kerja kontinu, gearbox, dan kemampuan pengereman.
+5. Otak AMR: Raspberry Pi atau PLC?
+Menurut saya, pilihan terbaik bukan Raspberry Pi atau PLC. Kita bisa menggunakan keduanya dengan pembagian pekerjaan.
+
+
+
+
+
+
+
+
+sg.element14.com
+
+
+Saya menyarankan arsitektur berikut:
+Raspberry Pi 5 / Industrial Computer
+
+Otak navigasi, komunikasi, identifikasi dan pengambilan keputusan
+
+
+PLC / Motion Controller
+
+Kontrol motor, encoder, pengunci dan sensor proses
+
+
+Safety Controller
+
+Emergency stop, scanner keselamatan, interlock dan rem
+
+
+
+
+Motor Driver
+
+Servo drive kiri dan kanan
+
+
+I/O & Aktuator
+
+Sensor, solenoid, pengunci troli
+
+
+
+
+Kendaraan AMR
+
+Roda, gearbox, rem, sensor dan mekanisme docking
+
+
+Pembagian tugasnya:
+Fitur	Raspberry Pi	PLC / Safety
+Pemetaan LiDAR SLAM	Ya	Tidak
+Menentukan rute	Ya	Tidak
+Mengenali barcode	Ya	Bisa melalui scanner
+Komunikasi stasiun	Ya	Bisa
+Menghitung kecepatan roda	Mengirim target	Kontrol
+Mengontrol servo	Memberikan target	Kontrol
+Mengunci troli	Memberikan perintah	Kontrol
+Emergency stop	Bukan pengaman utama	Safety
+Menghentikan kendaraan saat bahaya	Navigasi biasa	Safety
+
+Raspberry Pi dapat menjalankan Linux, ROS 2, dan sistem navigasi. PLC menjalankan kontrol industri yang deterministik. Untuk fungsi keselamatan, gunakan safety PLC atau safety controller yang sesuai, bukan PLC biasa.
+6. Bagaimana cara kerja LiDAR SLAM?
+
+
+
+
+
+
+
+
+liftruck.com.tw
+
+
+Ini adalah teknologi yang membuat AMR bisa berjalan tanpa mengikuti garis.
+
+SLAM adalah singkatan dari Simultaneous Localization and Mapping.
+
+Artinya, robot melakukan dua hal secara bersamaan:
+1. Membuat peta lingkungan.
+2. Mengetahui posisi dirinya di dalam peta.
+Contohnya:
+
+Ketika AMR pertama kali dinyalakan, LiDAR memancarkan sinar laser ke berbagai arah. Laser mengenai dinding, tiang, mesin, dan benda lain. Pantulan laser digunakan untuk menghitung jarak objek.
+
+Kemudian komputer menyusun titik-titik tersebut menjadi peta.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+11
+
+
+
+
+
+
+
+
+
+
+
+Alur kerja navigasinya:
+1. LiDAR melakukan pemindaian
+   
+   Membaca jarak objek di sekitar kendaraan.
+2. SLAM membuat peta
+   
+   Menyusun informasi hasil pemindaian menjadi peta lingkungan.
+3. Localization
+   
+   Memperkirakan posisi dan arah kendaraan pada peta.
+4. Path Planning
+   
+   Menghitung rute dari posisi sekarang menuju terminal atau titik troli.
+5. Obstacle Avoidance
+   
+   Mengubah lintasan atau berhenti jika terdapat penghalang.
+6. Motor Control
+   
+   Mengirim perintah ke motor kiri dan kanan untuk mengikuti lintasan.
+Untuk perangkat lunak, saya menyarankan:
+- ROS 2 sebagai kerangka kerja robot.
+- SLAM Toolbox untuk membuat peta.
+- Nav2 untuk navigasi, perencanaan rute, dan penghindaran rintangan.
+- Encoder roda dan IMU untuk membantu memperkirakan pergerakan.
+Dokumentasi resmi Nav2 menjelaskan penggunaan SLAM Toolbox untuk pemetaan dan lokalisasi robot berbasis LiDAR. 
+
+Nav2 Docs+2
+
+Contoh perjalanan
+Misalnya jarak terminal ke tujuan 200 meter.
+
+
+
+
+
+
+
+
+sick.com
+
+
+AMR tidak harus menyimpan perintah seperti:
+- Maju 10 meter.
+- Belok kiri.
+- Maju 20 meter.
+Sebaliknya, sistem menyimpan koordinat tujuan di dalam peta.
+
+Contoh:
+Lokasi	Koordinat ilustrasi
+Terminal	X: 0, Y: 0
+Titik troli A	X: 30, Y: 5
+Titik troli B	X: 65, Y: 12
+Tujuan	X: 200, Y: 10
+
+Angka ini hanya contoh koordinat, bukan hasil pengukuran lokasi Anda.
+
+Ketika menerima tugas, AMR menghitung jalur dari posisi saat itu menuju koordinat tujuan. Bila ada penghalang, Nav2 dapat merencanakan ulang jalurnya.
+
+7. Sistem keselamatan: bagaimana agar tidak menabrak?
+Ini bagian yang paling tidak boleh kita sederhanakan.
+
+Saya menyarankan tiga lapisan perlindungan.
+
+
+
+
+
+
+
+
+ia.omron.com
+
+
+Lapisan pertama: navigasi dan deteksi objek
+Gunakan LiDAR navigasi untuk mengetahui:
+- Dinding.
+- Tiang.
+- Mesin.
+- Troli.
+- Kendaraan lain.
+- Penghalang di lintasan.
+Kamera depth dapat ditambahkan untuk mendeteksi objek yang sulit terlihat oleh LiDAR 2D, misalnya benda yang menggantung atau objek dengan geometri tertentu.
+Lapisan kedua: sensor keselamatan
+
+
+
+
+
+
+
+
+linkedin.com
+
+
+Gunakan Safety Laser Scanner, bukan mengandalkan LiDAR navigasi biasa.
+
+Contoh mekanisme:
+Kondisi	Respons
+Objek terdeteksi jauh	Mengurangi kecepatan
+Objek masuk zona peringatan	Membatasi kecepatan
+Manusia masuk zona proteksi	Protective stop
+Sensor mengalami gangguan	Berhenti aman
+Sistem keselamatan kehilangan komunikasi	Berhenti aman
+
+Safety scanner industri dapat menyediakan zona peringatan dan zona proteksi yang dikonfigurasi berdasarkan kecepatan dan jarak berhenti. 
+
+cdn.sick.com+1
+
+Lapisan ketiga: perlindungan fisik
+
+
+
+
+
+
+
+
+robot-testing.com
+
+
+Pasang:
+- Emergency stop di beberapa sisi kendaraan.
+- Bumper mekanis dengan sensor keselamatan.
+- Rem yang aktif menahan kendaraan saat kehilangan daya.
+- Lampu indikator dan buzzer.
+- Proteksi kecepatan maksimum.
+- Pengawasan tegangan baterai.
+- Pengawasan komunikasi.
+- Interlock pengunci troli.
+Prinsip penting: ketika sensor keselamatan mendeteksi bahaya, sistem harus dapat menghentikan kendaraan tanpa menunggu Raspberry Pi memutuskan apa yang harus dilakukan.
+
+LiDAR navigasi biasa tidak boleh dianggap sebagai perangkat keselamatan tersertifikasi. Desain akhir harus melalui penilaian risiko dan validasi sistem keselamatan sesuai standar kendaraan industri tanpa pengemudi, khususnya ISO 3691-4. 
+
+ISO+1
+
+8. Sistem terminal dan pemanggilan AMR
+Sekarang kita masuk ke konsep operasional yang Anda inginkan.
+
+Saya menyarankan setiap titik memiliki modul komunikasi sendiri. Modul ini tidak harus berupa PLC mahal. Untuk prototipe, ESP32 dapat digunakan sebagai pengendali stasiun, sedangkan versi industri dapat menggunakan remote I/O atau PLC kecil.
+
+
+
+
+
+
+
+
+amicussk.sk
+
+
+Contoh sistem di lapangan:
+Sistem komunikasi beberapa titik
+Pusat pengendali / Fleet Manager
+
+Menyimpan status kendaraan, antrean tugas, dan status stasiun
+
+
+Terminal
+
+ESP32 / PLC
+Tombol panggil
+
+
+Stasiun A
+
+ESP32 / PLC
+Sensor troli
+
+
+Stasiun B
+
+ESP32 / PLC
+Sensor troli
+
+
+
+
+AMR
+
+Menerima tugas dan melaksanakan perjalanan secara mandiri
+
+
+Contoh ketika petugas menekan tombol:
+1. Petugas menekan tombol PANGGIL.
+2. ESP32 mengirimkan ID stasiun ke pusat pengendali.
+3. Pusat pengendali membuat tugas baru.
+4. AMR menerima tugas.
+5. AMR menuju titik yang dipanggil.
+6. AMR melaporkan status kedatangannya.
+7. Petugas mendapatkan informasi bahwa AMR sudah tiba.
+Saya menyarankan komunikasi menggunakan:
+- Wi-Fi untuk prototipe.
+- Ethernet untuk stasiun yang memungkinkan pemasangan kabel.
+- RS485/Modbus untuk komunikasi perangkat industri.
+- MQTT untuk pertukaran pesan dan status antarsistem.
+Untuk instalasi industri, komunikasi nirkabel perlu memiliki pengawasan koneksi, dan kehilangan koneksi tidak boleh menyebabkan kendaraan terus bergerak tanpa pengawasan.
+9. Bagaimana AMR mengetahui troli sudah penuh?
+Menurut saya, ini harus dibuat sebagai sistem tersendiri.
+
+Jangan hanya mengandalkan petugas menekan tombol karena ada kemungkinan petugas lupa, salah menekan, atau troli belum benar-benar siap.
+
+Saya menyarankan kombinasi tiga metode.
+
+
+
+
+
+
+
+
+
+
+A. Load Cell (pengukur berat)
+
+Mengukur berat troli dan isinya. Jika berat mencapai batas yang ditentukan, sistem menandai troli penuh.
+
+
+
+
+
+
+
+
+
+
+
+
+
+B. Sensor keberadaan atau ketinggian barang
+
+Mendeteksi apakah barang sudah mencapai ketinggian tertentu atau apakah troli sudah terisi.
+
+
+
+
+
+
+
+
+
+
+
+
+
+C. Tombol konfirmasi petugas
+
+Petugas memberikan konfirmasi bahwa troli sudah siap diambil.
+
+
+
+Ketiganya dapat dikombinasikan.
+
+Contoh logika:
+TROLI A
+
+Ada troli?             YA
+Berat sudah tercapai?  YA
+Petugas konfirmasi?    YA
+Status: SIAP DIANGKUT
+
+
+Untuk troli yang isinya tidak selalu memiliki berat sama, sensor ketinggian atau sistem penghitungan barang bisa lebih sesuai daripada load cell saja.
+
+Sebaiknya setiap troli juga mempunyai ID unik.
+10. Sistem pencarian dan penguncian troli
+Ini fitur yang menurut saya menarik.
+
+AMR tidak hanya pergi ke koordinat stasiun, tetapi harus dapat mengenali troli yang akan diambil.
+
+Saya mengusulkan menggunakan barcode atau QR Code sebagai identitas, ditambah sensor posisi dan mekanisme docking.
+
+
+
+
+
+
+
+
+nikkan.co.jp
+
+
+Urutan kerjanya:
+1. Mendekati stasiun
+   
+   AMR menuju koordinat stasiun dengan navigasi LiDAR.
+2. Mencari identitas troli
+   
+   Scanner membaca QR Code atau barcode yang ditempel pada troli.
+3. Memverifikasi identitas
+   
+   AMR mencocokkan ID troli dengan tugas yang diterima.
+4. Melakukan penyelarasan
+   
+   Sensor jarak atau kamera membantu AMR menyelaraskan posisi terhadap rangka troli.
+5. Masuk ke bawah troli
+   
+   AMR bergerak perlahan menuju posisi docking.
+6. Mengunci troli
+   
+   Mekanisme pengunci bekerja dan sensor mengonfirmasi posisi terkunci.
+7. Memeriksa kesiapan angkut
+   
+   AMR memastikan penguncian benar, beban dalam batas aman, dan jalur perjalanan tersedia.
+8. Mengangkut troli
+   
+   AMR membawa troli menuju tujuan.
+Bentuk penguncian yang saya rekomendasikan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+16
+
+
+
+
+
+
+
+
+
+
+
+Ada dua pilihan mekanis:
+
+Pilihan 1: Pin pengunci otomatis
+- Troli memiliki lubang atau dudukan pengunci.
+- AMR memiliki pin yang digerakkan aktuator.
+- Pin masuk ke dudukan.
+- Sensor memastikan pin benar-benar terkunci.
+Pilihan 2: Sistem pengait mekanis
+- AMR masuk ke bawah troli.
+- Mekanisme pengait menangkap bagian rangka troli.
+- Pengait dikunci secara mekanis.
+Saya lebih menyukai sistem pengunci yang memiliki posisi terkunci secara mekanis dan sensor konfirmasi. Jangan mengandalkan kekuatan solenoid atau listrik terus-menerus untuk menahan beban.
+
+Ada satu hal yang harus kita tentukan: apakah AMR mengangkat sedikit bagian troli atau hanya menariknya?
+
+Untuk desain low-profile, saya menyarankan mekanisme lift-and-lock apabila troli memang dirancang untuk diangkat sedikit. Tetapi mekanisme tersebut harus dihitung berdasarkan beban, kestabilan, dan distribusi berat. Jika tidak perlu mengangkat, docking yang hanya mengunci rangka troli dapat lebih sederhana.
+11. Alur kerja keseluruhan yang saya usulkan
+
+
+
+
+
+
+
+
+newequipment.com
+
+
+Inilah simulasi operasional sistem Anda:
+Siklus kerja AMR
+1. Standby di terminal utama
+   
+   AMR menunggu tugas dan memantau kondisi baterai, motor, dan sensor.
+   Standby
+2. Petugas memanggil AMR
+   
+   Tombol di stasiun A ditekan. Sistem menerima permintaan pengangkutan.
+3. AMR menuju stasiun A
+   
+   Menghitung rute melalui peta SLAM dan menghindari penghalang.
+   Navigating
+4. Mencari troli penuh
+   
+   Mengenali barcode, memeriksa posisi troli, dan memastikan status siap.
+5. Docking dan locking
+   
+   Masuk ke bawah troli, menyelaraskan posisi, lalu mengunci troli.
+6. Menuju tujuan
+   
+   Mengangkut troli menuju koordinat tujuan dengan pemantauan keselamatan.
+7. Melepaskan troli
+   
+   Memastikan area pelepasan aman, membuka pengunci, dan memverifikasi troli sudah tertinggal.
+8. Kembali ke terminal
+   
+   AMR kembali secara otomatis dan melaporkan tugas selesai.
+   Task completed
+
+Kita juga bisa membuat sistem antrean.
+
+Misalnya:
+- Stasiun A memanggil AMR.
+- Stasiun B juga memanggil AMR.
+- Stasiun C memanggil AMR.
+Fleet Manager mengatur prioritas, ketersediaan kendaraan, dan urutan pekerjaan. Jika hanya ada satu AMR, tugas berikutnya menunggu sampai kendaraan tersedia.
+12. Fitur tambahan yang bisa kita bangun
+Saya membayangkan AMR ini nantinya memiliki dashboard seperti sistem manajemen gudang.
+
+
+
+
+
+
+
+
+automacon.ru
+
+
+Fitur	Kegunaan
+Live Map	Melihat posisi AMR pada peta
+Task Manager	Mengatur pekerjaan pengangkutan
+Fleet Manager	Mengelola beberapa AMR
+Barcode Database	Menyimpan identitas troli
+Station Monitor	Memantau semua stasiun
+Battery Monitor	Memantau kapasitas baterai
+Motor Monitor	Memantau kecepatan dan temperatur
+Obstacle Monitor	Melihat kondisi penghalang
+Auto Charging	Kembali mengisi baterai
+History	Riwayat perjalanan dan tugas
+Maintenance Alert	Peringatan perawatan
+Manual Recovery	Memindahkan AMR saat terjadi gangguan melalui prosedur aman
+
+Jarak perjalanan 200 meter lebih per hari relatif bukan persoalan utama bagi teknologi AMR. Yang lebih menentukan adalah total waktu operasi, berat aktual, kecepatan, kondisi lantai, jumlah siklus angkut, dan kapasitas baterai.
+
+Misalnya perjalanan 200 meter satu arah berarti satu siklus mengambil dan mengantar lalu kembali dapat mencapai 400 meter, belum termasuk manuver dan pencarian posisi. Jadi kita perlu menghitung kebutuhan energi berdasarkan siklus kerja sebenarnya.
+13. Spesifikasi awal yang saya rekomendasikan
+Berikut rancangan awal yang menurut saya paling masuk akal untuk dikembangkan.
+Komponen	Rekomendasi awal
+Bentuk	Low-profile AMR
+Dimensi	130 × 90 × 30 cm
+Kapasitas muatan	500 kg target
+Penggerak	Differential Drive
+Motor	2 servo industri + gearbox
+Feedback motor	Encoder
+Navigasi	2D LiDAR SLAM
+Komputer utama	Raspberry Pi 5 atau industrial computer
+Pengendali aktuator	PLC / motion controller
+Keselamatan	Safety controller + safety scanner
+Sensor tambahan	IMU, encoder, proximity
+Identitas troli	QR Code / barcode
+Pengunci	Automatic mechanical locking
+Komunikasi stasiun	ESP32 / PLC
+Jaringan	Wi-Fi industri / Ethernet
+Software	ROS 2 + Nav2 + SLAM Toolbox
+Baterai	LiFePO4, kapasitas ditentukan dari hasil perhitungan energi
+
+Untuk keselamatan, acuan awal yang perlu dipelajari adalah ISO 3691-4 tentang kendaraan industri tanpa pengemudi dan sistemnya. Standar tersebut mencakup AGV, AMR, dan kendaraan pengangkut otomatis lainnya. 
+
+ISO+1
+
+14. Saya ingin memastikan 6 hal sebelum kita membuat desain teknik
+Ada beberapa keputusan mekanis dan operasional yang akan sangat memengaruhi pemilihan motor, roda, baterai, LiDAR, serta sistem docking.
+Konfirmasi desain AMR 500 kg
+1. Berat 500 kg itu bagaimana?
+
+500 kg isi troli saja (di luar berat troli)
+
+500 kg termasuk berat troli
+
+500 kg total termasuk kendaraan AMR
+
+
+2. Sistem roda yang Anda inginkan?
+
+2 roda penggerak + roda penyeimbang (differential drive)
+
+4 roda penggerak differential
+
+4 roda mecanum (bisa bergerak menyamping)
+
+
+3. Kondisi lantai tempat AMR bekerja?
+
+Beton halus / lantai pabrik
+
+Beton kasar
+
+Keramik
+
+Ada tanjakan atau permukaan tidak rata
+
+
+4. Kecepatan perjalanan yang diinginkan?
+
+0,5–1 m/s (lebih konservatif)
+
+1–1,5 m/s
+
+1,5–2 m/s
+
+
+5. Cara AMR membawa troli?
+
+Masuk ke bawah troli, mengangkat sedikit, lalu membawa troli
+
+Masuk ke bawah troli dan mengunci tanpa mengangkat
+
+Menarik troli dari bagian depan
+
+
+6. Jarak 200 meter itu?
+
+200 meter satu arah (terminal ke tujuan)
+
+200 meter pulang-pergi
+
+Lebih dari 200 meter, beberapa stasiun
+
+
+Informasi tambahan (opsional)
+
+Kirim spesifikasi desain
+Target saya untuk proyek ini: kita tidak langsung membeli komponen secara acak. Kita buat dahulu blueprint mekanik, perhitungan torsi dan daya motor, desain sistem roda, arsitektur elektronik, sistem keselamatan, kemudian simulasi navigasi LiDAR SLAM.
+
+Dengan urutan tersebut, kita bisa membangun AMR yang benar-benar mampu bekerja mengangkut 500 kg, bukan sekadar prototipe yang bisa bergerak.

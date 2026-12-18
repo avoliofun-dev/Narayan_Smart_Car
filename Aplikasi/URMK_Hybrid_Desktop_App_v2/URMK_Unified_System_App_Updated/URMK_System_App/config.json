@@ -1,0 +1,9 @@
+{
+  "wsl_distro": "Ubuntu-24.04",
+  "auth_command": "/home/narendra/.venv/bin/python /home/narendra/URMK_Tahap2/urmk_stage2.py auth --usb {mount} --key {role}",
+  "role_primary": "utama",
+  "role_backup": "cadangan",
+  "auto_mount_usb": true,
+  "timeout_seconds": 60,
+  "use_pty": true
+}

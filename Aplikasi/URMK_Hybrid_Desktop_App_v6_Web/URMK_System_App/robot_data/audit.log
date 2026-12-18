@@ -1,0 +1,10 @@
+2026-12-06 23:59:54 SESSION_CLOSED reason=logout
+2026-12-07 00:00:14 AUTH_OK role=utama fp=0688:07fc:7312:1fcd:ad9e:dcd5
+2026-12-07 00:21:30 FLEET_SIM detail=Robot_Robot_terdaftar:_ROBOT-C165A70E7B_/_88d4:29b1:5c64:fc10:15c8:771e
+2026-12-07 00:22:27 FLEET_SIM detail=Perintah_ditolak_untuk_ROBOT-C165A70E7B:_local_authorization_tidak_valid/kedaluwarsa.
+2026-12-07 00:24:34 SESSION_CLOSED reason=logout
+2026-12-07 00:24:49 AUTH_OK role=utama fp=0688:07fc:7312:1fcd:ad9e:dcd5
+2026-12-07 00:25:10 FLEET_SIM detail=Otorisasi_ROBOT-C165A70E7B_dicabut_pada_simulator_lokal.
+2026-12-07 00:25:14 FLEET_SIM detail=Perintah_ditolak_untuk_ROBOT-C165A70E7B:_local_authorization_tidak_valid/kedaluwarsa.
+2026-12-07 00:25:30 FLEET_SIM detail=Robot_ROBOT-C165A70E7B_dihapus_dari_registry.
+2026-12-07 00:25:32 FLEET_SIM detail=Robot_Robot_terdaftar:_ROBOT-A19AEB811C_/_6d1a:ae05:ca40:efa3:ddb2:294c

@@ -1,0 +1,23 @@
+# CONTOH rancangan (belum diuji di robot nyata). Salin ke /etc/systemd/system/
+# lalu: sudo systemctl daemon-reload && sudo systemctl enable urmk-robot
+[Unit]
+Description=URMK Robot Service (terkunci sampai sesi Owner valid)
+After=local-fs.target
+
+[Service]
+Type=simple
+User=robot
+Environment=URMK_SESSION_DIR=/run/urmk
+Environment=URMK_ROBOT_ID=ROBOT-001
+RuntimeDirectory=urmk
+RuntimeDirectoryMode=0700
+WorkingDirectory=/opt/urmk
+ExecStart=/usr/bin/python3 /opt/urmk/urmk_stage2.py robot
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

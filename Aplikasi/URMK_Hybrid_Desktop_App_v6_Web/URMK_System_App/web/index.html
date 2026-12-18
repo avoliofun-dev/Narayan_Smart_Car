@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>URMK Control Center</title>
+<style>
+:root{
+  --ink:#14202e; --ink-2:#1a2a3b; --ink-3:#22364a; --line:#2c4157; --line-soft:#24374a;
+  --bone:#e9edf0; --mute:#8fa3b3; --dim:#62788a;
+  --brass:#c9a04a; --brass-d:#8a6a28; --teal:#2fb7a3; --coral:#e0615a; --amber:#e3a33b;
+  --display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--bone);font:14px/1.5 var(--text);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.app{display:grid;grid-template-columns:208px 1fr;height:100vh}
+
+/* rail */
+.rail{background:var(--ink-2);border-right:1px solid var(--line-soft);display:flex;flex-direction:column;padding:20px 14px}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 8px 22px}
+.brand svg{flex:none}
+.brand b{font:600 19px/1 var(--display);letter-spacing:.04em}
+.brand span{display:block;color:var(--mute);font-size:11px;margin-top:3px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:12px;background:none;border:0;border-radius:6px;padding:10px 10px;color:var(--mute);cursor:pointer;text-align:left}
+.nav button:hover{background:var(--ink-3);color:var(--bone)}
+.nav button[aria-current=page]{background:var(--ink-3);color:var(--bone);box-shadow:inset 3px 0 0 var(--brass)}
+.nav svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.rail-foot small{color:var(--dim);padding:0 10px;font-size:11px}
+
+/* main */
+.main{display:flex;flex-direction:column;min-width:0;height:100vh}
+.top{display:flex;align-items:center;gap:16px;padding:18px 32px;border-bottom:1px solid var(--line-soft)}
+.top h1{font:600 26px/1.1 var(--display);margin:0;letter-spacing:.01em}
+.top .sub{color:var(--mute);margin-left:4px}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:5px 14px 5px 10px;background:var(--ink-3);border:1px solid var(--line);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.dot.ok{background:var(--teal)} .dot.warn{background:var(--amber)} .dot.bad{background:var(--coral)} .dot.key{background:var(--brass)}
+.page{flex:1;overflow:auto;padding:28px 32px 40px}
+.page>section{display:none}
+.page>section.on{display:block}
+
+h2{font:600 17px/1.2 var(--display);margin:0 0 12px;letter-spacing:.02em}
+.muted{color:var(--mute)} .mono{font-family:var(--mono);font-size:12.5px}
+.panel{background:var(--ink-2);border:1px solid var(--line-soft);border-radius:8px;padding:20px}
+.grid{display:grid;gap:20px}
+.cols-2{grid-template-columns:1.55fr 1fr}
+.cols-3{grid-template-columns:repeat(3,1fr)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+hr{border:0;border-top:1px solid var(--line-soft);margin:16px 0}
+
+/* buttons / inputs */
+.btn{background:var(--ink-3);border:1px solid var(--line);border-radius:6px;padding:8px 14px;cursor:pointer;transition:background .12s,border-color .12s}
+.btn:hover{background:#2a4258;border-color:#3b5873}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:#1b1608;font-weight:600}
+.btn.primary:hover{background:#d8b05a}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:#06231f;font-weight:600}
+.btn.danger{color:var(--coral);border-color:#5b3438;background:transparent}
+.btn.danger:hover{background:#3a2227}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.busy::after{content:"";width:11px;height:11px;margin-left:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;vertical-align:-1px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+input[type=text],input[type=password],select{background:#101b27;border:1px solid var(--line);border-radius:6px;padding:9px 11px;min-width:0}
+input:hover,select:hover{border-color:#3b5873}
+label.f{display:block;color:var(--mute);font-size:12.5px;margin:12px 0 5px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:8px 14px;color:var(--mute);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink-3);color:var(--bone);box-shadow:inset 0 -2px 0 var(--brass)}
+.err{color:var(--coral);min-height:20px;margin-top:8px;font-size:13px}
+
+/* key hero */
+.keystage{display:flex;flex-direction:column;justify-content:space-between;min-height:300px}
+.keystage svg{width:100%;height:auto;display:block}
+.keymeta{display:flex;gap:28px;flex-wrap:wrap;margin-top:10px}
+.keymeta div{min-width:0}
+.keymeta .v{font:600 20px/1.2 var(--display)}
+.keymeta .k{color:var(--mute);font-size:12.5px}
+.big{font:600 34px/1 var(--display)}
+.stat .k{color:var(--mute);font-size:12.5px;margin-top:6px}
+
+/* tables */
+table{width:100%;border-collapse:collapse}
+th{text-align:left;color:var(--mute);font-weight:500;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.bar{height:5px;background:#101b27;border-radius:3px;width:84px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal)}
+.st{display:inline-flex;align-items:center;gap:7px}
+.tag{font-size:11.5px;border:1px solid var(--line);border-radius:4px;padding:1px 7px;color:var(--mute)}
+.tag.esp{border-color:var(--brass-d);color:var(--brass)}
+.empty{padding:34px 10px;text-align:center;color:var(--mute)}
+
+/* robot page */
+.robot{display:grid;grid-template-columns:minmax(520px,640px) 1fr;gap:20px;height:100%}
+.robot .left{display:flex;flex-direction:column;gap:20px;min-width:0}
+.bezel{background:#05080b;border:1px solid var(--line);border-radius:10px;padding:12px;display:inline-block}
+.bezel canvas{display:block;image-rendering:pixelated}
+dl{display:grid;grid-template-columns:104px 1fr;gap:0;margin:0}
+dt{color:var(--mute);padding:6px 0;border-bottom:1px solid var(--line-soft)}
+dd{margin:0;padding:6px 0;border-bottom:1px solid var(--line-soft);font-family:var(--mono);font-size:13px;word-break:break-all}
+.log{display:flex;flex-direction:column;min-height:0}
+.log pre{flex:1;margin:0;background:#0d161f;border:1px solid var(--line-soft);border-radius:6px;padding:14px 16px;overflow:auto;font:13px/1.65 var(--mono);white-space:pre-wrap;min-height:380px}
+.log .e{color:var(--coral)} .log .g{color:var(--teal)} .log .t{color:var(--dim)}
+.auditbox{background:#0d161f;border:1px solid var(--line-soft);border-radius:6px;padding:14px 16px;font:12.5px/1.7 var(--mono);max-height:420px;overflow:auto;white-space:pre-wrap}
+
+/* dialog + toast */
+dialog{background:var(--ink-2);color:var(--bone);border:1px solid var(--line);border-radius:10px;padding:0;width:min(560px,92vw)}
+dialog::backdrop{background:rgba(5,9,14,.66)}
+dialog .hd{padding:18px 22px 6px;font:600 18px/1.2 var(--display)}
+dialog .bd{padding:6px 22px 8px}
+dialog .ft{padding:14px 22px 20px;display:flex;gap:10px;justify-content:flex-end}
+.toasts{position:fixed;right:22px;bottom:22px;display:flex;flex-direction:column;gap:10px;z-index:50}
+.toast{background:var(--ink-3);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:6px;padding:10px 14px;max-width:420px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.toast.bad{border-left-color:var(--coral)} .toast.warn{border-left-color:var(--amber)}
+
+.note{color:var(--mute);font-size:12.5px;max-width:70ch}
+@media (max-width:1100px){.rail-foot .btn{padding:6px 2px;font-size:11px}.cols-2,.cols-3,.robot{grid-template-columns:1fr}.app{grid-template-columns:64px 1fr}.nav span,.brand div,.rail-foot small{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="#c9a04a" stroke-width="2.4"/><circle cx="17" cy="17" r="5.2" fill="#c9a04a"/></svg>
+      <div><b>URMK</b><span>Master key hybrid</span></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-page="home" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M17 12v4M20 12v3"/></svg><span>Ringkasan</span></button>
+      <button data-page="fleet"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Fleet</span></button>
+      <button data-page="robot"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01M9 15.5h6"/></svg><span>Robot ESP32</span></button>
+      <button data-page="sec"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Keamanan</span></button>
+    </nav>
+    <div class="rail-foot">
+      <button class="btn sm" id="btnQuit">Keluar</button>
+      <small>Simulator, bukan safety controller</small>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <h1 id="title">Ringkasan</h1><span class="sub" id="subtitle"></span>
+      <div class="spacer"></div>
+      <span class="pill" id="sessionPill"><i class="dot"></i><span>Memeriksa…</span></span>
+    </header>
+    <div class="page">
+
+      <!-- RINGKASAN -->
+      <section id="p-home" class="on">
+        <div class="grid cols-2">
+          <div class="panel keystage">
+            <div>
+              <h2 id="keyTitle">Kunci Owner</h2>
+              <svg id="keySvg" viewBox="0 0 760 170" role="img" aria-label="Bilah kunci Owner"></svg>
+            </div>
+            <div class="keymeta" id="keyMeta"></div>
+          </div>
+          <div class="panel" id="authPanel"></div>
+        </div>
+        <div class="grid cols-3" style="margin-top:20px">
+          <div class="panel stat"><div class="big" id="sUsb">–</div><div class="k">Flashdisk URMK terdeteksi</div></div>
+          <div class="panel stat"><div class="big" id="sKeys">–</div><div class="k">Kunci tepercaya di robot ini</div></div>
+          <div class="panel stat"><div class="big" id="sRobots">–</div><div class="k">Robot terotorisasi</div></div>
+        </div>
+        <div class="panel" style="margin-top:20px">
+          <div class="row"><h2 style="margin:0">Aktivitas terbaru</h2><div class="spacer"></div><button class="btn sm" id="btnAuditHome">Segarkan</button></div>
+          <div class="auditbox" id="auditHome" style="margin-top:12px;max-height:220px"></div>
+        </div>
+      </section>
+
+      <!-- FLEET -->
+      <section id="p-fleet">
+        <div class="panel">
+          <div class="row">
+            <div><h2 style="margin:0 0 2px">Fleet key</h2><div class="muted" id="fkState">Belum dimuat</div></div>
+            <div class="spacer"></div>
+            <button class="btn" id="btnFkLoad">Muat dari USB</button>
+            <button class="btn" id="btnFkCreate">Buat baru di USB</button>
+            <button class="btn" id="btnFkUnload">Simulasikan USB dilepas</button>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:20px">
+          <div class="row">
+            <h2 style="margin:0">Robot terdaftar</h2><div class="spacer"></div>
+            <label class="muted" for="taskSel">Tugas</label>
+            <select id="taskSel"><option>Patroli area</option><option>Pengantaran barang</option><option>Inspeksi fasilitas</option><option>Kembali ke docking</option></select>
+            <input type="text" id="newName" placeholder="Nama robot simulasi" size="20" maxlength="24">
+            <button class="btn" id="btnAddSim">Tambah robot simulasi</button>
+          </div>
+          <div style="margin-top:10px;overflow:auto"><table id="fleetTable"></table></div>
+        </div>
+        <div class="panel" style="margin-top:20px">
+          <h2>Catatan fleet</h2>
+          <div class="auditbox" id="fleetEvents" style="max-height:200px"></div>
+        </div>
+      </section>
+
+      <!-- ROBOT ESP32 -->
+      <section id="p-robot">
+        <div class="robot">
+          <div class="left">
+            <div class="panel">
+              <h2>Koneksi</h2>
+              <div class="row">
+                <div class="seg" id="kindSeg" role="group" aria-label="Jenis koneksi">
+                  <button data-kind="usb" aria-pressed="true">USB</button>
+                  <button data-kind="bt" aria-pressed="false">Bluetooth</button>
+                  <button data-kind="wifi" aria-pressed="false">WiFi</button>
+                </div>
+                <input type="text" id="target" list="targetList" placeholder="Pilih port" style="flex:1;min-width:180px" autocomplete="off">
+                <datalist id="targetList"></datalist>
+                <button class="btn" id="btnScan">Cari</button>
+                <button class="btn primary" id="btnRead">Baca robot</button>
+              </div>
+              <p class="note" id="kindHint" style="margin:10px 0 0"></p>
+            </div>
+            <div class="panel">
+              <div class="row" style="align-items:flex-start;gap:22px">
+                <div>
+                  <h2>Tampilan robot</h2>
+                  <div class="bezel"><canvas id="face" width="256" height="128"></canvas></div>
+                  <div class="row" style="margin-top:10px">
+                    <select id="exprSel"><option>happy</option><option>normal</option><option>sad</option><option>angry</option><option>curious</option><option>sleepy</option><option>think</option></select>
+                    <button class="btn" id="btnExpr">Kirim</button>
+                  </div>
+                </div>
+                <div style="flex:1;min-width:260px">
+                  <h2>Identitas</h2>
+                  <dl id="info"></dl>
+                </div>
+              </div>
+              <hr>
+              <div class="row">
+                <button class="btn" id="btnPair">Pairing</button>
+                <button class="btn" id="btnVerify">Verifikasi identitas</button>
+                <button class="btn teal" id="btnReg">Daftarkan ke Fleet</button>
+              </div>
+              <p class="note" style="margin:10px 0 0">Lewat WiFi atau Bluetooth robot hanya dibaca dan diverifikasi. Mengubah nama, WiFi, atau kunci hanya bisa lewat kabel USB.</p>
+            </div>
+          </div>
+          <div class="panel log">
+            <div class="row" style="margin-bottom:12px"><h2 style="margin:0">Log</h2><div class="spacer"></div>
+              <button class="btn sm" id="btnCopy">Salin</button><button class="btn sm" id="btnClear">Bersihkan</button></div>
+            <pre id="log" aria-live="polite"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- KEAMANAN -->
+      <section id="p-sec">
+        <div class="grid cols-2" style="grid-template-columns:1fr 1.4fr">
+          <div class="panel"><h2>Sesi dan kunci</h2><dl id="secInfo"></dl>
+            <h2 style="margin-top:22px">Kunci tepercaya</h2><div id="keyList"></div></div>
+          <div class="panel"><div class="row"><h2 style="margin:0">Audit log</h2><div class="spacer"></div><button class="btn sm" id="btnAudit">Segarkan</button></div>
+            <div class="auditbox" id="audit" style="margin-top:12px;max-height:560px"></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"><div class="hd" id="dlgTitle"></div><div class="bd" id="dlgBody"></div><div class="ft" id="dlgFoot"></div></form></dialog>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+const TOKEN="__URMK_TOKEN__";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S=null, serverSkew=0, page="home";
+
+async function api(path,body){
+  const opt={headers:{"X-URMK-Token":TOKEN}};
+  if(body!==undefined){opt.method="POST";opt.headers["Content-Type"]="application/json";opt.body=JSON.stringify(body)}
+  const r=await fetch(path,opt); const j=await r.json();
+  if(!j.ok) throw new Error(j.error||"Gagal");
+  return j.data;
+}
+function toast(msg,kind){
+  const t=document.createElement("div"); t.className="toast "+(kind||""); t.textContent=msg; $("#toasts").append(t);
+  setTimeout(()=>t.remove(),kind==="bad"?7000:3800);
+}
+async function act(btn,fn,okMsg){
+  if(btn){btn.disabled=true;btn.classList.add("busy")}
+  try{const r=await fn(); if(okMsg) toast(okMsg); return r}
+  catch(e){toast(e.message,"bad"); throw e}
+  finally{if(btn){btn.disabled=false;btn.classList.remove("busy")}}
+}
+function fmtLeft(sec){sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?`${h} j ${m} m`:`${m} m ${sec%60} d`}
+
+/* ---------- navigasi ---------- */
+const TITLES={home:["Ringkasan",""],fleet:["Fleet","Robot yang diotorisasi oleh kunci Owner"],robot:["Robot ESP32","Baca dan verifikasi robot Narayan"],sec:["Keamanan","Sesi, kunci tepercaya, dan audit"]};
+function go(p){
+  page=p; $$(".page>section").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));
+  $$("#nav button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.page===p)); $$("#nav button").forEach(b=>{if(b.dataset.page===p)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  $("#title").textContent=TITLES[p][0]; $("#subtitle").textContent=TITLES[p][1];
+  if(p==="fleet") loadFleet(); if(p==="sec") loadSec(); if(p==="home") loadAudit($("#auditHome"),8);
+  if(p==="robot") drawFace(R.info?.expression||"normal",!R.info);
+}
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.page)});
+
+/* ---------- bilah kunci ---------- */
+function keySvg(fp,active){
+  const W=760,H=170, bowR=62, cx=84, cy=85, bladeX=150, bladeY=54, bladeH=58, n=9, pitch=(W-bladeX-50)/n;
+  const stroke=active?"#c9a04a":"#62788a", fill=active?"#c9a04a":"none";
+  let hex=(fp||"").replace(/[^0-9a-f]/gi,"").padEnd(n,"0");
+  const cuts=[...Array(n)].map((_,i)=>active?parseInt(hex[i],16)%6:0);
+  let d=`M${bladeX} ${bladeY} H${W-30} L${W-12} ${bladeY+bladeH/2} L${W-30} ${bladeY+bladeH}`;
+  for(let i=n-1;i>=0;i--){const x1=bladeX+(i+1)*pitch-6,x0=bladeX+i*pitch+4,y=bladeY+bladeH+0-cuts[i]*8; d+=` H${x1} V${bladeY+bladeH-cuts[i]*8} H${x0} V${bladeY+bladeH}`; }
+  d+=` H${bladeX} Z`;
+  return `<circle cx="${cx}" cy="${cy}" r="${bowR}" fill="${fill}" fill-opacity=".14" stroke="${stroke}" stroke-width="3"/>
+  <circle cx="${cx}" cy="${cy}" r="16" fill="#1a2a3b" stroke="${stroke}" stroke-width="3"/>
+  <path d="${d}" fill="${fill}" fill-opacity="${active?.9:0}" stroke="${stroke}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M${bladeX} ${bladeY+14} H${W-60}" stroke="${active?"#8a6a28":"#2c4157"}" stroke-width="2" stroke-dasharray="${active?'0':'6 6'}"/>`;
+}
+let lastActive=null;
+function renderKey(){
+  const s=S.session, svg=$("#keySvg");
+  svg.innerHTML=keySvg(s.key_fp,s.ok);
+  if(lastActive===false&&s.ok&&!matchMedia("(prefers-reduced-motion:reduce)").matches){svg.animate([{opacity:.2,transform:"translateX(-18px)"},{opacity:1,transform:"none"}],{duration:520,easing:"cubic-bezier(.2,.8,.2,1)"})}
+  lastActive=s.ok;
+  $("#keyTitle").textContent=s.ok?"Kunci Owner aktif":"Belum ada kunci";
+  $("#keyMeta").innerHTML=s.ok
+   ?`<div><div class="v mono" style="font-size:16px">${esc(s.key_fp)}</div><div class="k">Fingerprint kunci</div></div><div><div class="v" id="leftTime">${fmtLeft(s.expires-(Date.now()/1000+serverSkew))}</div><div class="k">Sisa waktu sesi</div></div><div><div class="v">${esc(s.key_file||"-")}</div><div class="k">Berkas kunci tepercaya</div></div>`
+   :`<div><div class="v" style="font-size:16px;font-weight:500;color:var(--mute)">Masukkan flashdisk URMK lalu masuk. Takikan kunci akan muncul sesuai fingerprint Owner.</div></div>`;
+}
+
+/* ---------- login ---------- */
+let loginRole="utama";
+function renderAuth(){
+  const s=S.session, p=$("#authPanel");
+  if(s.ok){
+    p.innerHTML=`<h2>Sesi aktif</h2><p class="muted" style="margin-top:0">Mencabut flashdisk tidak mengakhiri sesi. Sesi berakhir saat kedaluwarsa atau saat Anda keluar.</p>
+      <p class="note">Keluar hanya mencabut hak memulai tindakan baru. Ini bukan emergency stop.</p>
+      <button class="btn" id="btnLogout">Akhiri sesi Owner</button>`;
+    $("#btnLogout").onclick=e=>act(e.currentTarget,async()=>{await api("/api/logout",{});await refresh();loadAudit($("#auditHome"),8)},"Sesi diakhiri");
+    return;
+  }
+  if(p.dataset.mode==="login"&&p.dataset.roots===JSON.stringify(S.usb_roots.map(r=>r.path))) return; // jangan hapus ketikan
+  p.dataset.mode="login"; p.dataset.roots=JSON.stringify(S.usb_roots.map(r=>r.path));
+  const opts=S.usb_roots.map(r=>`<option value="${esc(r.path)}">${esc(r.path)}</option>`).join("");
+  p.innerHTML=`<h2>Masuk sebagai Owner</h2>
+    <label class="f" for="lUsb">Flashdisk URMK</label>
+    ${S.usb_roots.length?`<select id="lUsb" style="width:100%">${opts}</select>`:`<input type="text" id="lUsb" style="width:100%" placeholder="Folder URMK, mis. E:\\URMK">`}
+    <label class="f">Kunci</label>
+    <div class="seg" id="roleSeg"><button type="button" data-r="utama" aria-pressed="${loginRole==="utama"}">Utama</button><button type="button" data-r="cadangan" aria-pressed="${loginRole==="cadangan"}">Cadangan</button></div>
+    <label class="f" for="lPw">Passphrase</label>
+    <input type="password" id="lPw" style="width:100%" autocomplete="off">
+    <div class="err" id="lErr">${S.lock_remaining?`Terkunci, coba lagi ${S.lock_remaining} detik.`:""}</div>
+    <button class="btn primary" id="btnLogin" style="width:100%;margin-top:6px">Masuk</button>`;
+  $("#roleSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;loginRole=b.dataset.r;$$("#roleSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+  const go_=async()=>{ $("#lErr").textContent="";
+    try{await act($("#btnLogin"),()=>api("/api/login",{usb:$("#lUsb").value,role:loginRole,passphrase:$("#lPw").value}),"Masuk berhasil"); $("#lPw").value=""; p.dataset.mode=""; await refresh(); loadAudit($("#auditHome"),8)}
+    catch(e){$("#lErr").textContent=e.message} };
+  $("#btnLogin").onclick=go_; $("#lPw").addEventListener("keydown",e=>{if(e.key==="Enter")go_()});
+}
+
+/* ---------- state ---------- */
+async function refresh(){
+  try{S=await api("/api/state")}catch(e){$("#sessionPill").innerHTML='<i class="dot bad"></i><span>Server tidak terjangkau</span>';return}
+  serverSkew=S.server_time-Date.now()/1000;
+  const s=S.session;
+  $("#sessionPill").innerHTML=s.ok?`<i class="dot key"></i><span>Owner aktif <span class="muted" id="pillLeft">${fmtLeft(s.expires-(Date.now()/1000+serverSkew))}</span></span>`:`<i class="dot bad"></i><span>Terkunci <span class="muted">${esc(s.why)}</span></span>`;
+  $("#sUsb").textContent=S.usb_roots.length; $("#sKeys").textContent=S.trusted; $("#sRobots").textContent=`${S.authorized}/${S.robots}`;
+  renderKey(); renderAuth();
+}
+setInterval(()=>{ if(S&&S.session.ok){const l=fmtLeft(S.session.expires-(Date.now()/1000+serverSkew)); const a=$("#leftTime"),b=$("#pillLeft"); if(a)a.textContent=l; if(b)b.textContent=l;}},1000);
+setInterval(refresh,4000);
+async function loadAudit(el,n){try{const d=await api("/api/audit");el.textContent=d.lines.slice(-(n||150)).reverse().join("\n")||"Belum ada catatan.";}catch(e){el.textContent=e.message}}
+$("#btnAuditHome").onclick=e=>act(e.currentTarget,()=>loadAudit($("#auditHome"),8));
+
+/* ---------- dialog ---------- */
+function dialog(title,bodyHtml,buttons){
+  return new Promise(res=>{
+    const d=$("#dlg"); $("#dlgTitle").textContent=title; $("#dlgBody").innerHTML=bodyHtml;
+    const ft=$("#dlgFoot"); ft.innerHTML="";
+    buttons.forEach(b=>{const x=document.createElement("button");x.type="button";x.className="btn "+(b.cls||"");x.textContent=b.label;
+      x.onclick=async()=>{ if(b.keep){await b.run?.(x,d);return} d.close(); res(b.value);}; ft.append(x)});
+    d.addEventListener("close",()=>res(null),{once:true}); d.showModal();
+    setTimeout(()=>d.querySelector("input,select")?.focus(),30);
+  });
+}
+const val=id=>document.getElementById(id)?.value||"";
+
+/* ---------- fleet ---------- */
+const STATUS={LOCKED:["Terkunci","bad"],AUTHORIZED:["Terotorisasi","ok"],RUNNING:["Berjalan","ok"],REVOKED:["Dicabut","bad"]};
+async function loadFleet(){
+  try{
+    const f=await api("/api/fleet");
+    $("#fkState").innerHTML=f.fleet_key?`<span class="st"><i class="dot ok"></i>${esc(f.fleet_key.fleet_id)} terverifikasi oleh Owner <span class="mono">${esc(f.fleet_key.owner_fp)}</span></span>`:`<span class="st"><i class="dot warn"></i>Belum dimuat. Muat dari USB untuk bisa mengotorisasi robot.</span>`;
+    const rows=f.robots.map(r=>{const st=STATUS[r.status]||[r.status,""]; const left=r.lease_expires?fmtLeft(r.lease_expires-(Date.now()/1000+serverSkew)):"-";
+      return `<tr><td><b>${esc(r.name)}</b><div class="mono muted">${esc(r.robot_id)}</div></td>
+        <td>${r.kind==="esp32"?`<span class="tag esp">ESP32</span>${r.identity_verified?' <span class="tag">terverifikasi</span>':''}`:'<span class="tag">Simulasi</span>'}</td>
+        <td><span class="st"><i class="dot ${st[1]}"></i>${st[0]}</span></td><td>${esc(r.task)}</td>
+        <td><div class="bar"><i style="width:${r.battery}%"></i></div></td>
+        <td>${r.lease_valid?esc(left):'<span class="muted">-</span>'}</td>
+        <td style="white-space:nowrap"><button class="btn sm" data-a="auth" data-id="${esc(r.robot_id)}">Otorisasi</button>
+          ${r.status==="RUNNING"?`<button class="btn sm" data-a="stop" data-id="${esc(r.robot_id)}">Berhenti</button>`:`<button class="btn sm" data-a="start" data-id="${esc(r.robot_id)}">Mulai</button>`}
+          <button class="btn sm danger" data-a="revoke" data-id="${esc(r.robot_id)}">Cabut</button>
+          <button class="btn sm danger" data-a="del" data-id="${esc(r.robot_id)}">Hapus</button></td></tr>`}).join("");
+    $("#fleetTable").innerHTML=f.robots.length?`<thead><tr><th>Robot</th><th>Jenis</th><th>Status</th><th>Tugas</th><th>Baterai</th><th>Sisa otorisasi</th><th></th></tr></thead><tbody>${rows}</tbody>`
+      :`<tbody><tr><td class="empty">Belum ada robot. Tambahkan robot simulasi di atas, atau baca robot ESP32 lalu daftarkan dari halaman Robot ESP32.</td></tr></tbody>`;
+    $("#fleetEvents").textContent=f.events.slice().reverse().map(e=>`[${e.t}] ${e.msg}`).join("\n")||"Belum ada catatan.";
+  }catch(e){toast(e.message,"bad")}
+}
+setInterval(()=>{if(page==="fleet")loadFleet()},3000);
+$("#btnAddSim").onclick=e=>act(e.currentTarget,async()=>{await api("/api/fleet/register",{name:$("#newName").value});$("#newName").value="";await loadFleet();await refresh()},"Robot ditambahkan");
+$("#btnFkLoad").onclick=async e=>{const usb=S.usb_roots[0]?.path||"";const v=await dialog("Muat fleet key",`<label class="f">Folder URMK di flashdisk</label><input type="text" id="fUsb" style="width:100%" value="${esc(usb)}">`,[{label:"Batal"},{label:"Muat",cls:"primary",value:1}]);
+  if(v) act(null,async()=>{await api("/api/fleet/key/load",{usb:val("fUsb")});await loadFleet()},"Fleet key dimuat").catch(()=>{})};
+$("#btnFkCreate").onclick=async e=>{const usb=S.usb_roots[0]?.path||"";const v=await dialog("Buat fleet key baru",`<p class="note">Fleet key ditandatangani kunci Owner dan disimpan di folder fleet pada flashdisk.</p>
+  <label class="f">Folder URMK</label><input type="text" id="fUsb" style="width:100%" value="${esc(usb)}">
+  <label class="f">Passphrase Owner</label><input type="password" id="fOwn" style="width:100%">
+  <label class="f">Passphrase fleet key baru (minimal 10 karakter)</label><input type="password" id="fNew" style="width:100%">`,[{label:"Batal"},{label:"Buat",cls:"primary",value:1}]);
+  if(v) act(null,async()=>{await api("/api/fleet/key/create",{usb:val("fUsb"),role:loginRole,owner_pw:val("fOwn"),fleet_pw:val("fNew")});await loadFleet()},"Fleet key dibuat").catch(()=>{})};
+$("#btnFkUnload").onclick=e=>act(e.currentTarget,async()=>{await api("/api/fleet/key/unload",{});await loadFleet()},"Fleet key dilepas. Otorisasi robot yang sudah ada tetap berlaku.");
+$("#fleetTable").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-a]"); if(!b) return; const id=b.dataset.id, a=b.dataset.a;
+  try{
+    if(a==="auth"){const v=await dialog("Otorisasi robot",`<p class="note">Fleet key menandatangani izin lokal untuk <span class="mono">${esc(id)}</span>. Flashdisk boleh dicabut setelahnya.</p><label class="f">Passphrase fleet key</label><input type="password" id="fPw" style="width:100%">`,[{label:"Batal"},{label:"Otorisasi",cls:"primary",value:1}]);
+      if(v) await api("/api/fleet/authorize",{robot_id:id,fleet_pw:val("fPw")}), toast("Robot diotorisasi");}
+    else if(a==="start") await api("/api/fleet/start",{robot_id:id,task:$("#taskSel").value});
+    else if(a==="stop") await api("/api/fleet/stop",{robot_id:id});
+    else if(a==="revoke"){if(await dialog("Cabut otorisasi?",`<p>Otorisasi <span class="mono">${esc(id)}</span> dicabut permanen di registry ini. Robot harus dihapus dan didaftarkan ulang untuk diotorisasi lagi.</p>`,[{label:"Batal"},{label:"Cabut",cls:"danger",value:1}])) {await api("/api/fleet/revoke",{robot_id:id});toast("Otorisasi dicabut","warn")}}
+    else if(a==="del"){if(await dialog("Hapus robot?",`<p>Identitas simulasi <span class="mono">${esc(id)}</span> dihapus dari registry.</p>`,[{label:"Batal"},{label:"Hapus",cls:"danger",value:1}])) {await api("/api/fleet/delete",{robot_id:id});toast("Robot dihapus")}}
+    await loadFleet(); refresh();
+  }catch(err){toast(err.message,"bad")}
+});
+
+/* ---------- robot ESP32 ---------- */
+const R={kind:"usb",info:null,paired:false,verified:null};
+const HINTS={usb:"Pilih port COM robot dan pastikan Serial Monitor Arduino sudah ditutup.",bt:"Pasangkan “NARAYAN-XXXX” di pengaturan Bluetooth Windows, lalu pilih port COM keluar (Standard Serial over Bluetooth).",wifi:"Isi alamat IP robot, atau tekan Cari untuk mencari lewat jaringan. Robot harus sudah diberi setwifi lewat USB."};
+function rlog(msg,cls){const p=$("#log"),t=new Date().toLocaleTimeString("en-GB",{hour12:false});const line=document.createElement("div");line.innerHTML=`<span class="t">${t}</span>  <span class="${cls||""}">${esc(msg)}</span>`;p.append(line);p.scrollTop=p.scrollHeight}
+function setKind(k){R.kind=k;$$("#kindSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.kind===k));$("#kindHint").textContent=HINTS[k];$("#target").value="";$("#target").placeholder=k==="wifi"?"Alamat IP, mis. 192.168.1.50":"Pilih port";$("#targetList").innerHTML=""}
+$("#kindSeg").onclick=e=>{const b=e.target.closest("button");if(b)setKind(b.dataset.kind)}; setKind("usb");
+const tgt=()=>{let t=$("#target").value.trim();return t.includes(" - ")?t.split(" - ")[0].trim():t};
+const cur=()=>({kind:R.kind,target:tgt()});
+$("#btnScan").onclick=e=>act(e.currentTarget,async()=>{
+  if(R.kind==="wifi"){rlog("Mencari robot lewat WiFi…");const d=await api("/api/robot/discover",{});$("#targetList").innerHTML=d.robots.map(r=>`<option value="${esc(r.ip)}">${esc(r.name||"")} ${esc(r.robot_id)}</option>`).join("");if(d.robots[0])$("#target").value=d.robots[0].ip;rlog(`Ditemukan ${d.robots.length} robot.`,d.robots.length?"g":"")}
+  else{const d=await api("/api/robot/ports");const want=R.kind==="bt";const ps=d.ports.filter(p=>p.bt===want);$("#targetList").innerHTML=ps.map(p=>`<option value="${esc(p.device)} - ${esc(p.desc)}">`).join("");if(ps[0])$("#target").value=ps[0].device;rlog(`${ps.length} port ${want?"Bluetooth":"USB"} ditemukan.`,ps.length?"g":"")}
+}).catch(e=>rlog("Gagal: "+e.message,"e"));
+function showInfo(r){
+  R.info=r.info;R.paired=r.paired;R.verified=r.verified;const i=r.info,w=i.wifi||{},b=i.bt||{};
+  const up=i.uptime_s||0;
+  const ident=r.verified===true?`<span style="color:var(--teal)">Terverifikasi</span> (kunci ${esc(r.key_fp)})`:r.verified===false?`<span style="color:var(--coral)">Gagal diverifikasi</span>`:`<span style="color:var(--amber)">Belum dipairing</span>`;
+  $("#info").innerHTML=`<dt>Robot ID</dt><dd>${esc(i.robot_id)}</dd><dt>Nama</dt><dd>${esc(i.name)}</dd><dt>Firmware</dt><dd>${esc(i.fw)}</dd><dt>Profil</dt><dd>${esc(i.profile)}, auto idle ${i.auto_idle?"on":"off"}</dd>
+   <dt>Aktif sejak</dt><dd>${Math.floor(up/3600)} j ${Math.floor(up%3600/60)} m</dd><dt>WiFi</dt><dd>${w.connected?esc(w.ip)+" ("+w.rssi+" dBm)":w.configured?"terkonfigurasi, belum tersambung":"belum diatur"}</dd>
+   <dt>Bluetooth</dt><dd>${b.enabled?esc(b.name):"nonaktif"}</dd><dt>Identitas</dt><dd style="font-family:var(--text)">${ident}</dd>`;
+  drawFace(i.expression||"normal");
+}
+$("#btnRead").onclick=e=>act(e.currentTarget,async()=>{rlog(`Membaca robot lewat ${R.kind.toUpperCase()}…`);const r=await api("/api/robot/read",cur());showInfo(r);
+  rlog(`Terbaca: ${r.info.name} (${r.info.robot_id}) ${r.info.fw}`,"g");
+  if(r.verified===true)rlog("Identitas terverifikasi (HMAC cocok, nonce baru).","g");else if(r.verified===false)rlog("Verifikasi GAGAL: HMAC tidak cocok.","e");else rlog("Robot ini belum dipairing.")
+}).catch(e=>rlog("Gagal: "+e.message,"e"));
+function need(){if(!R.info){toast("Baca robot terlebih dahulu.","warn");return false}return true}
+$("#btnVerify").onclick=e=>{if(!need())return;act(e.currentTarget,async()=>{const r=await api("/api/robot/verify",{...cur(),robot_id:R.info.robot_id});R.verified=r.verified;
+  rlog(r.verified?"Identitas terverifikasi.":"Verifikasi GAGAL: robot palsu atau kunci direset.",r.verified?"g":"e");showInfo({info:R.info,paired:true,verified:r.verified,key_fp:r.key_fp})}).catch(x=>rlog("Gagal: "+x.message,"e"))};
+$("#btnExpr").onclick=e=>act(e.currentTarget,async()=>{const n=$("#exprSel").value;const r=await api("/api/robot/expression",{...cur(),name:n});drawFace(n);rlog("Robot: "+(r.lines.join(" | ")||"perintah terkirim"),"g")}).catch(x=>rlog("Gagal: "+x.message,"e"));
+$("#btnReg").onclick=e=>act(e.currentTarget,async()=>{const r=await api("/api/robot/register",cur());rlog(`${r.created?"Didaftarkan":"Diperbarui"} di Fleet: ${r.robot_id} (${r.verified?"terverifikasi":"belum terverifikasi"})`,"g");toast(r.created?"Robot didaftarkan ke Fleet":"Data robot diperbarui");refresh()}).catch(x=>rlog("Gagal: "+x.message,"e"));
+$("#btnCopy").onclick=async()=>{await navigator.clipboard.writeText($("#log").innerText);toast("Log disalin")};
+$("#btnClear").onclick=()=>$("#log").innerHTML="";
+
+$("#btnPair").onclick=async()=>{ if(!need())return; const rid=R.info.robot_id;
+  let method="auto";
+  const body=`<div class="seg" id="pm" style="margin-bottom:12px"><button type="button" data-m="auto" aria-pressed="true">Otomatis</button><button type="button" data-m="set" aria-pressed="false">Password sendiri</button><button type="button" data-m="hex" aria-pressed="false">Kunci hex</button></div><div id="pmBody"></div><div class="err" id="pmErr"></div>`;
+  const draw=()=>{const b=$("#pmBody");
+    if(method==="auto")b.innerHTML=`<p>Aplikasi mengambil kunci dari robot lewat kabel USB dan langsung mengujinya. Tidak ada yang perlu diketik.</p>`;
+    if(method==="set")b.innerHTML=`<p class="note">Password 8–48 karakter biasa. Gunakan 12 karakter atau lebih: rekaman lalu lintas WiFi atau Bluetooth bisa dipakai untuk menebak password.</p>
+      <label class="f">Password</label><input type="password" id="pm1" style="width:100%"><label class="f">Ulangi password (untuk menyetel baru)</label><input type="password" id="pm2" style="width:100%">`;
+    if(method==="hex")b.innerHTML=`<p class="note">Hasil perintah pairkey di Serial Monitor: 32 karakter 0–9 dan a–f.</p><label class="f">Link key</label><input type="text" id="pm1" style="width:100%" autocomplete="off">`};
+  const run=async(x,d,sub)=>{$("#pmErr").textContent="";
+    try{let payload={...cur(),robot_id:rid,method};
+      if(method==="set"){ if(sub==="use"){payload.method="use";payload.password=val("pm1")} else {if(val("pm1")!==val("pm2")) throw new Error("Kedua password tidak sama."); payload.password=val("pm1")}}
+      if(method==="hex") payload.hex=val("pm1");
+      x.classList.add("busy");x.disabled=true;
+      const r=await api("/api/robot/pair",payload).finally(()=>{x.classList.remove("busy");x.disabled=false});
+      if(r.verified){rlog("Pairing berhasil dan kunci disimpan di komputer ini.","g");R.verified=true;showInfo({info:R.info,paired:true,verified:true,key_fp:r.key_fp});d.close()}
+      else {$("#pmErr").textContent="Kunci tidak cocok dengan robot. Tidak disimpan."; rlog("Pairing gagal: bukti HMAC tidak cocok.","e")}
+    }catch(err){$("#pmErr").textContent=err.message}};
+  const p=dialog("Pairing "+rid,body,[{label:"Tutup"},{label:"Pakai password yang sudah disetel",keep:true,run:(x,d)=>{method="set";draw();if(!val("pm1")){$("#pmErr").textContent="Isi password lalu tekan lagi.";return}run(x,d,"use")}},{label:"Pasangkan",cls:"primary",keep:true,run:(x,d)=>run(x,d)}]);
+  draw(); $("#pm").onclick=e=>{const b=e.target.closest("button");if(!b)return;method=b.dataset.m;$$("#pm button").forEach(z=>z.setAttribute("aria-pressed",z===b));draw();$("#pmErr").textContent=""};
+  await p;
+};
+
+/* wajah OLED (cermin 128x64, skala 2) */
+function drawFace(expr,offline){
+  const c=$("#face"),g=c.getContext("2d"),S2=2;g.fillStyle="#000";g.fillRect(0,0,256,128);g.fillStyle=g.strokeStyle="#e8f3ff";g.lineWidth=2;g.lineCap="round";g.lineJoin="round";
+  if(offline){g.fillStyle="#3b5266";g.font="14px sans-serif";g.textAlign="center";g.fillText("Belum terhubung",128,68);return}
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x*S2,y*S2,w*S2,h*S2,r*S2);g.fill()};
+  const dot=(x,y,r)=>{g.fillStyle="#000";g.beginPath();g.arc(x*S2,y*S2,r*S2,0,7);g.fill();g.fillStyle="#e8f3ff"};
+  const ln=(...p)=>{g.beginPath();g.moveTo(p[0]*S2,p[1]*S2);for(let i=2;i<p.length;i+=2)g.lineTo(p[i]*S2,p[i+1]*S2);g.stroke()};
+  switch(expr){
+   case"happy":ln(20,37,37,19,55,37);ln(73,37,91,19,108,37);ln(50,52,59,59,69,59,78,52);break;
+   case"sad":rr(19,22,36,23,9);rr(73,22,36,23,9);dot(37,34,5);dot(91,34,5);ln(19,12,53,22);ln(75,22,109,12);ln(50,57,64,49,78,57);break;
+   case"angry":rr(19,23,36,25,7);rr(73,23,36,25,7);dot(37,34,5);dot(91,34,5);ln(18,12,55,26);ln(73,26,110,12);ln(52,53,76,53);break;
+   case"curious":g.beginPath();g.arc(37*S2,29*S2,18*S2,0,7);g.fill();g.beginPath();g.arc(91*S2,29*S2,18*S2,0,7);g.fill();dot(37,29,7);dot(91,29,7);g.beginPath();g.arc(64*S2,54*S2,5*S2,0,7);g.stroke();break;
+   case"sleepy":ln(19,35,55,35);ln(73,35,109,35);ln(57,54,71,54);break;
+   case"think":rr(19,20,36,32,9);rr(73,20,36,32,9);dot(43,26,6);dot(97,26,6);g.beginPath();g.arc(64*S2,54*S2,3*S2,0,7);g.stroke();break;
+   default:rr(19,18,35,32,11);rr(73,18,35,32,11);dot(36,34,6);dot(90,34,6);ln(54,54,74,54);
+  }
+}
+
+/* ---------- keamanan ---------- */
+async function loadSec(){
+  try{const d=await api("/api/security");
+    $("#secInfo").innerHTML=`<dt>Sesi</dt><dd style="font-family:var(--text)">${S.session.ok?"Aktif":"Terkunci"}</dd><dt>Robot ID</dt><dd>${esc(S.robot_id)}</dd><dt>Umur sesi</dt><dd>${d.ttl_hours} jam</dd><dt>Wajib USB</dt><dd style="font-family:var(--text)">${d.require_usb?"Ya (mode lama)":"Tidak (Model B hybrid)"}</dd><dt>Folder sesi</dt><dd>${esc(d.session_dir)}</dd>`;
+    $("#keyList").innerHTML=d.keys.length?`<table><tbody>${d.keys.map(k=>`<tr><td><div>${esc(k.file)}</div><div class="mono muted">${esc(k.fp||"tidak valid")}</div></td><td>${k.revoked?'<span class="st"><i class="dot bad"></i>Dicabut</span>':'<span class="st"><i class="dot ok"></i>Tepercaya</span>'}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">Belum ada kunci tepercaya. Daftarkan public key Owner lewat aplikasi desktop (tab Keamanan & Audit).</div>`;
+  }catch(e){toast(e.message,"bad")}
+  loadAudit($("#audit"),150);
+}
+$("#btnAudit").onclick=e=>act(e.currentTarget,()=>loadAudit($("#audit"),150));
+$("#btnQuit").onclick=async()=>{if(await dialog("Keluar dari dashboard?",`<p>Server lokal dihentikan. Sesi Owner tidak diakhiri.</p>`,[{label:"Batal"},{label:"Keluar",cls:"primary",value:1}])){try{await api("/api/quit",{})}catch(e){} document.body.innerHTML='<p style="padding:40px;font:16px sans-serif;color:#8fa3b3">Dashboard dihentikan. Anda boleh menutup jendela ini.</p>'}};
+
+refresh(); loadAudit($("#auditHome"),8); drawFace("normal",true); rlog("Pilih jenis koneksi, lalu tekan Baca robot.");
+</script>
+</body>
+</html>

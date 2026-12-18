@@ -1,0 +1,572 @@
+Baik. Dengan spesifikasi ini, kita sudah bisa menyusun **Blueprint Teknik AMR Heavy Duty 500 kg – Versi 1.0**.
+
+Saya akan mempertahankan konsep utama Anda:
+
+- Kendaraan berukuran 130 × 90 × 30 cm.
+- Tidak menggunakan line follower.
+- Navigasi mandiri menggunakan LiDAR SLAM.
+- Dua roda penggerak independen.
+- Bisa berputar 90° di tempat.
+- Masuk ke bawah troli tanpa mengangkatnya.
+- Mengunci troli secara otomatis.
+- Mengangkut muatan 500 kg.
+- Mengantar troli sejauh 200 meter dan kembali sendiri.
+- Bisa dipanggil dari beberapa stasiun.
+
+Ada satu keputusan teknik yang sangat penting: karena AMR tidak mengangkat troli, seluruh berat troli tetap ditopang roda troli sendiri. AMR hanya perlu menarik atau mendorong troli melalui sambungan pengunci. Ini membuat desain mekanisnya lebih sederhana daripada sistem pengangkut yang mengangkat seluruh troli.
+
+# **BLUEPRINT TEKNIK AMR 500 KG**
+
+
+
+Konsep desain V1.0
+
+Tahap perancangan
+
+
+
+## **1. Arsitektur fisik kendaraan**
+
+[【国産AMR】1トンまで搬送可 今ある台車をそのまま活用 自律搬送 AMRロボット「Neibo 
+(ネイボ) パワフルロボット」 P-1000 | 株式会社エクセディ](https://images.openai.com/static-rsc-4/L7msYvDnkYWvWH-99AuKzNIeTwIo99qKBSMhp4_1oNk_CCyawIJSR4m-M9EM30260YpjZqaq9AXVlDD-6zl1ct46avIChEOiyyYGns9Q4WfTnJrWo_84PBE7mQMVC54vYcDk7KGEpr7yA8NoIYKs1HL6p8gEuNyIR8KWHhLZ43w?purpose=inline)
+
+[metoree.com](https://metoree.com/products/377682/?utm_source=chatgpt.com)
+
+Saya menyarankan konfigurasi berikut.
+
+**Tampak atas – konfigurasi komponen**
+
+[Neobotix: ROX-Diff](https://images.openai.com/static-rsc-4/Qzaki23NWbBX8rXhrW4EUEJMFVwaptCwC0gRjg9Tftc6S1rC33ZcMDUIFqIkq7286RR8ClVmHpKDP6t7X72X5379t2XbhiPL3EJi9cMUxWImhnswEO8nN8r2d4rikWvXLxqvgsAFh-sND6OOboWz71uxxPT8QgukNs1JmkG1C_Q?purpose=inline)
+
+[neobotix-roboter.de](https://www.neobotix-roboter.de/produkte/mobile-roboter/mobiler-roboter-rox/rox-diff?utm_source=chatgpt.com)
+
+Ilustrasi konfigurasi roda. Posisi final harus ditentukan dari perhitungan distribusi beban dan geometri rangka.
+
+| Komponen                | Jumlah                            |
+| ----------------------- | --------------------------------- |
+| Roda penggerak          | 2                                 |
+| Motor gearbox           | 2                                 |
+| Encoder                 | 2                                 |
+| Roda caster penyeimbang | 4 sebagai rancangan awal          |
+| LiDAR navigasi          | 1                                 |
+| Safety laser scanner    | 1 atau lebih sesuai analisis zona |
+| IMU                     | 1                                 |
+| Mekanisme pengunci      | 1 unit                            |
+| Emergency stop          | Beberapa titik                    |
+
+**Mengapa saya mengusulkan empat caster?**
+
+Dengan beban berat, empat titik penopang tambahan membantu mendistribusikan beban kendaraan. Namun caster harus dipilih untuk beban dinamis, bukan sekadar kapasitas statis. Penempatan caster juga harus memungkinkan kendaraan berputar tanpa mengalami gesekan berlebihan.
+
+Dua roda penggerak diletakkan di sekitar bagian tengah sumbu panjang kendaraan. Dengan begitu, kendaraan bisa berputar pada pusat sumbu penggeraknya.
+
+Perlu diperhatikan: putaran di tempat dengan empat caster berbeban berat membutuhkan pengujian nyata. Caster yang belum sejajar dengan arah putaran bisa menghasilkan gaya gesek besar.
+
+## **2. Perhitungan awal beban kendaraan**
+
+Kita harus membedakan berat barang, troli, dan AMR.
+
+| Komponen                  | Berat asumsi |
+| ------------------------- | ------------ |
+| Isi troli                 | 500 kg       |
+| Troli kosong              | 100 kg       |
+| AMR                       | 150 kg       |
+| **Total sistem bergerak** | **750 kg**   |
+
+Angka berat troli dan AMR masih asumsi desain, bukan spesifikasi final.
+
+Artinya, motor harus mampu menggerakkan sistem dengan berat sekitar 750 kg, meskipun AMR sendiri hanya menarik troli.
+
+Saya menyarankan target desain awal dengan massa total 800 kg agar terdapat ruang untuk perubahan berat konstruksi dan aksesori.
+
+Perlu dibedakan:
+
+- Kapasitas tarik AMR.
+- Beban yang ditopang roda AMR.
+- Beban yang ditopang roda troli.
+- Gaya yang diterima pengunci troli.
+
+Keempatnya tidak sama.
+
+# **3. Sistem motor dan roda**
+
+[Heavy Load Application 4-Ton Heavy Load Differential Agv Motor Wheel Made in China with 2000W Rated Power Suspension Drive Wheel (TZCS-2000-50)](https://images.openai.com/static-rsc-4/lV73u6kO-HPVxxnTJd-SeqP0S3l55Pr0BclqfH8OIyacfzgQTDXyCuggk-vtwea8aOkJg-2oJnrhENgO-B8S7IWstsp0qiuHmKkMwnqBCukn4FA-XxoEQ9vgdIVI61I_3PbbGNBNcO6O8fedA8FuIOAV2Gi2rPKLWz7UtYn9aB0?purpose=inline)
+
+[findsupply.com](https://www.findsupply.com/products/heavy-load-application-ton-heavy-load-differential-agv-motor/?utm_source=chatgpt.com)
+
+Saya merekomendasikan dua motor servo dengan gearbox dan encoder.
+
+Berikut target spesifikasi awal untuk mencari komponen, bukan ukuran final untuk langsung dibeli.
+
+| Parameter     | Target awal                          |
+| ------------- | ------------------------------------ |
+| Jumlah motor  | 2 unit                               |
+| Jenis         | AC servo atau BLDC servo industri    |
+| Daya nominal  | Sekitar 1 kW per motor               |
+| Encoder       | Integrated encoder                   |
+| Gearbox       | Planetary atau helical               |
+| Rem           | Spring-applied electromagnetic brake |
+| Diameter roda | 200 mm sebagai titik awal            |
+| Kecepatan     | 0,5–1 m/s                            |
+| Kontrol       | Closed-loop                          |
+
+**Mengapa 1 kW × 2?**
+
+Kita lakukan estimasi sederhana.
+
+Asumsi:
+
+- Massa total: 800 kg.
+- Koefisien tahanan gulir ekuivalen: 0,02.
+- Percepatan: 0,2 m/s².
+- Kemiringan desain awal: 1%.
+- Kecepatan: 1 m/s.
+
+Gaya tarik teoritis:
+
+\\[ F = F\_{gulir}+F\_{akselerasi}+F\_{tanjakan} \\]
+
+\\[ F = (0,02)(800)(9,81)+(800)(0,2) \\]
+
+\\[ +(0,01)(800)(9,81) \\]
+
+\\[ F \approx 393\ N \\]
+
+Dengan faktor cadangan desain 2:
+
+\\[ F\_{desain}\approx786\ N \\]
+
+Pada roda berdiameter 200 mm, jari-jari roda adalah 0,1 m.
+
+\\[ T\_{total}=786 \times 0,1 \\]
+
+\\[ T\_{total}\approx78,6\ Nm \\]
+
+Jadi kebutuhan torsi keluaran kedua roda secara gabungan sekitar 79 Nm pada kondisi asumsi tersebut, atau sekitar 39,3 Nm per roda jika beban terbagi rata.
+
+TARGET TORSI OUTPUT PER RODA
+
+# **39,3 Nm**
+
+Hasil estimasi awal dengan faktor cadangan 2, belum termasuk pengaruh gesekan saat berputar di tempat dan kondisi docking.
+
+Pada roda 200 mm, kecepatan 1 m/s setara sekitar 95,5 RPM.
+
+Dari sini kita bisa memilih gearbox dengan rasio yang sesuai.
+
+Namun, perhitungan ini belum membuktikan motor 1 kW cukup. Kita masih harus memeriksa kurva torsi pada RPM kerja, torsi puncak, efisiensi gearbox, traksi roda, dan kemampuan termal motor. Kebutuhan daya juga harus dihitung berdasarkan kondisi manuver serta siklus operasi.
+
+# **4. Sistem docking dan pengunci troli**
+
+Karena AMR tidak mengangkat troli, saya menyarankan mekanisme pengunci yang dipasang di bagian depan atau belakang chassis, sesuai arah pendekatan troli.
+
+[AGV用牽引治具-JIG-（前篇） - 株式会社モノリクス](https://images.openai.com/static-rsc-4/J0TOmUoXr-4vn4KwTUdRCwY1Hx2NfVLqJmr2MVbEcJyHJ2_u_1WXaivpbpqHS2wTiXDxtBFStaQHNSZZRWvwSE9VBW5am8ozL_7p2V21A0idDLhBAIw_f7iAd2_kxIVBbz69t6wXeOAqLhgkjZ46Rj0AEnEfQhlDoerulgmdILQ?purpose=inline)
+
+[raku-logi.com](https://raku-logi.com/2021/05/1908?utm_source=chatgpt.com)
+
+Saya memilih konsep *automatic locking pin*.
+
+Cara kerjanya:
+
+1. AMR mendekati troli.
+2. Kamera atau scanner membaca QR Code troli.
+3. Sensor jarak mendeteksi posisi rangka.
+4. AMR bergerak perlahan sampai posisi docking.
+5. Pin pengunci bergerak menggunakan aktuator elektrik atau pneumatik.
+6. Sensor posisi pin mengonfirmasi terkunci.
+7. Sistem menguji status sambungan sebelum mulai bergerak.
+
+Komponen yang diperlukan:
+
+| Komponen         | Fungsi                           |
+| ---------------- | -------------------------------- |
+| Locking pin      | Mengunci troli                   |
+| Linear actuator  | Menggerakkan pin                 |
+| Limit switch     | Mendeteksi posisi pin            |
+| Proximity sensor | Mendeteksi keberadaan troli      |
+| QR scanner       | Mengenali ID troli               |
+| Mechanical latch | Menahan sambungan secara mekanis |
+
+Saya menyarankan dua sensor konfirmasi penguncian yang independen bila analisis risiko mengharuskannya.
+
+**Satu hal penting:** sambungan harus dirancang untuk menahan gaya tarik, dorong saat pengereman, gaya samping ketika berbelok, dan beban kejut. Jangan hanya menggunakan pin kecil yang bergerak dengan solenoid biasa.
+
+Kita juga perlu membuat sistem pelepasan yang tidak bisa terbuka ketika AMR masih bergerak.
+
+# **5. Sistem navigasi LiDAR SLAM**
+
+[Industry Insights: Data Fusion Helps Autonomous Platforms Make 3D Maps More Efficiently | Automate](https://images.openai.com/static-rsc-4/rfdlQo_1vFw2lscgr3kAyWPeIRkX-vYTFUuqKEljkV2e2kkjWuYFv5mXwwkr5GDfqgOrsZhpG6oZg0j5GYI0nYkdmOP2UTN9--acJF-aXHY8DfEWYAqKofMjS5_VPSzG-gMu3LqY8SVA29YOd4jNe4dmhHemU3Q6uHr_VZ5EBF0?purpose=inline)
+
+[automate.org](https://www.automate.org/vision/industry-insights/data-fusion-helps-autonomous-platforms-make-3d-maps-more-efficiently?utm_source=chatgpt.com)
+
+Saya menyarankan sistem navigasi dengan kombinasi empat sumber data:
+
+| Perangkat     | Peran                                 |
+| ------------- | ------------------------------------- |
+| 2D LiDAR      | Membaca lingkungan                    |
+| Wheel encoder | Menghitung pergerakan roda            |
+| IMU           | Mengukur perubahan orientasi          |
+| LiDAR SLAM    | Membuat peta dan memperkirakan posisi |
+
+Arsitektur software:
+
+**LiDAR + Encoder + IMU**
+
+Data sensor
+
+**ROS 2**
+
+Komunikasi antar modul robot
+
+**SLAM Toolbox**
+
+Peta lingkungan
+
+**Localization**
+
+Posisi AMR
+
+**Nav2**
+
+Path planning dan obstacle avoidance
+
+**Motion Controller**
+
+Kecepatan dan arah kedua motor
+
+## **Bagaimana robot menentukan posisi?**
+
+Misalnya pabrik memiliki ruangan dengan panjang 200 meter.
+
+Saat pemetaan pertama kali, AMR membuat peta lingkungan. Setelah peta tersimpan, robot dapat menentukan posisi dan orientasinya pada peta tersebut.
+
+Misalnya:
+
+- Terminal: X = 0, Y = 0.
+- Stasiun A: X = 30, Y = 5.
+- Stasiun B: X = 80, Y = 5.
+- Tujuan: X = 200, Y = 5.
+
+Koordinat tersebut hanya ilustrasi.
+
+Ketika mendapat perintah menuju Stasiun A, AMR menghitung lintasan berdasarkan peta. Ketika terdapat benda di depan, sistem navigasi dapat mencoba mencari jalur alternatif.
+
+Namun ada dua jenis penghindaran yang perlu kita bedakan:
+
+**Penghindaran navigasi:** robot mencoba mengubah jalur untuk melewati penghalang.
+
+**Penghentian keselamatan:** robot berhenti ketika zona keselamatan terancam, sekalipun jalur alternatif tersedia.
+
+Keduanya harus bekerja secara terpisah.
+
+## **Penempatan sensor**
+
+[자율 모바일 로봇 유형 및 응용 분야 | DigiKey](https://images.openai.com/static-rsc-4/3RdeJICvylgZPOSw8YU0xIBM99tzEoqUmByE3Ld4-o0shotRcuvUeb4ZW2b2WQjqAn4ARtCE8MdZjHT7Ri5589cr_G06T8TRFN9ab35catnc8lQNHwBAiL-Ildr_XLAxb8pNxuFqdAj9UeGS0y5ZaRCqANiQTWih2-luMXcG-m4?purpose=inline)
+
+[digikey.kr](https://www.digikey.kr/ko/articles/autonomous-mobile-robot-types-and-applications?utm_source=chatgpt.com)
+
+Untuk kendaraan ini saya menyarankan:
+
+- LiDAR navigasi pada posisi yang memiliki pandangan luas dan tidak terhalang troli.
+- Safety scanner di bagian depan dan belakang, atau konfigurasi lain yang memberikan perlindungan ke semua arah gerak sesuai analisis risiko.
+- Encoder pada kedua motor.
+- IMU dekat pusat kendaraan.
+- Sensor docking di bagian pengunci.
+- Bumper keselamatan di sisi yang relevan.
+
+LiDAR navigasi tidak boleh dipakai sebagai pengganti safety scanner.
+
+# **6. Sistem baterai dan pengisian**
+
+[Improving Efficiency: How ADI Battery Management Solutions Help Enable Safer, Smarter Mobile Robots-EEWORLD](https://images.openai.com/static-rsc-4/yKoNXafqfsyG6OdEW3GKt5sNUzJLC5_jVIoRhKMvjxBCea-QgRh9TxN4sy9l49PZZbGlMEF4tAWw9YQqlh28YIKF7fl2Ojp6Lg3pqr2xAK7T3J7xSIwcK7SrND91NcpYKH_U90M0KY2mhBZoevMahgw0t-wo1kzy_kYzhMD-u98?purpose=inline)
+
+[en.eeworld.com.cn](https://en.eeworld.com.cn/news/robot/eic690503.html?utm_source=chatgpt.com)
+
+Saya menyarankan baterai LiFePO4.
+
+Alasannya:
+
+- Stabil untuk pemakaian siklus berulang.
+- Umur siklus relatif panjang.
+- Cocok untuk sistem kendaraan listrik industri jika dirancang dengan benar.
+- Memiliki BMS untuk memantau kondisi sel.
+
+Untuk tahap pencarian komponen, kita bisa mempertimbangkan kelas tegangan 48 V.
+
+Tetapi kapasitas Ah belum boleh ditentukan hanya dari jarak 200 meter.
+
+Mari kita lihat perjalanan:
+
+## **Satu siklus pengangkutan**
+
+**Terminal utama**
+
+200 meter membawa troli penuh
+
+**Tujuan**
+
+200 meter kembali tanpa troli
+
+**Terminal utama**
+
+# **400 meter / siklus**
+
+Waktu perjalanan teoritis tanpa berhenti:
+
+| Kecepatan | 200 m satu arah  | 400 m pulang-pergi |
+| --------- | ---------------- | ------------------ |
+| 0,5 m/s   | 6 menit 40 detik | 13 menit 20 detik  |
+| 1 m/s     | 3 menit 20 detik | 6 menit 40 detik   |
+
+Waktu sebenarnya lebih panjang karena akselerasi, pengereman, docking, dan kemungkinan menunggu.
+
+Untuk baterai, kita akan menghitung:
+
+\\[ E=P\_{rata-rata}\times t \\]
+
+Kemudian kapasitas baterai ditentukan dengan memperhitungkan efisiensi sistem, cadangan energi, batas penggunaan baterai, dan jumlah siklus per hari.
+
+Saya juga menyarankan stasiun pengisian otomatis di terminal utama untuk pengembangan berikutnya.
+
+# **7. Arsitektur elektronik keseluruhan**
+
+Inilah rancangan pembagian kontrol yang saya pilih.
+
+[AMRパレット搬送ロボットの開発 | EdgeOpen™ Voices | ADLINK](https://images.openai.com/static-rsc-4/O9cM0jl4gJg7kFY1cWo02Pqo-20X4qk1jhBfW1jdQF215KjBuTHBsIG1cqmw8tDFTnTW26ZnBzogEGncuHMmVH5l7LpOeK7FeF4zc2-NuJvQdn465a_WYq4EnMRDjlaHrZv7lfps2gUpBhhoZr05pnbLdHEFGMjo3S3ypC1hvJI?purpose=inline)
+
+[adlinktech.com](https://www.adlinktech.com/jp/phenikaa-x-amr-pallet-mover?utm_source=chatgpt.com)
+
+| Modul              | Perangkat yang disarankan                              |
+| ------------------ | ------------------------------------------------------ |
+| Komputer navigasi  | Raspberry Pi 5 atau industrial computer                |
+| Sistem navigasi    | ROS 2                                                  |
+| Kontrol gerakan    | PLC motion controller atau dedicated motion controller |
+| Safety             | Safety PLC / safety controller                         |
+| Penggerak          | 2 servo drive                                          |
+| Komunikasi stasiun | ESP32 / PLC                                            |
+| Jaringan           | Ethernet dan Wi-Fi industri                            |
+| Monitoring         | Dashboard komputer                                     |
+| Penyimpanan data   | Database tugas dan perjalanan                          |
+
+Saya akan membagi sistem menjadi tiga jaringan logis:
+
+1. **Jaringan navigasi:** LiDAR, komputer, ROS 2.
+2. **Jaringan kontrol:** PLC, servo drive, encoder, aktuator.
+3. **Jaringan keselamatan:** emergency stop, scanner, rem, dan safety controller.
+
+Ketiganya berkomunikasi sesuai kebutuhan, tetapi jaringan navigasi tidak boleh bisa menonaktifkan fungsi keselamatan.
+
+# **8. Sistem operasi dan software AMR**
+
+Saya menyarankan membuat software dalam modul-modul terpisah.
+
+| Modul              | Tanggung jawab                          |
+| ------------------ | --------------------------------------- |
+| Robot Controller   | Mengatur kondisi kendaraan              |
+| Navigation         | Mengatur peta dan tujuan                |
+| Docking Controller | Mengatur pencarian dan penguncian troli |
+| Barcode Manager    | Mengidentifikasi troli                  |
+| Task Manager       | Mengatur antrean tugas                  |
+| Station Manager    | Menerima permintaan stasiun             |
+| Battery Manager    | Memantau baterai                        |
+| Safety Monitor     | Memantau status keselamatan             |
+| Fleet Manager      | Mengelola beberapa AMR                  |
+
+Contoh status kendaraan:
+
+```
+IDLE
+  |
+RECEIVE_TASK
+  |
+NAVIGATING_TO_STATION
+  |
+SEARCHING_CART
+  |
+VERIFYING_CART
+  |
+DOCKING
+  |
+LOCKING_CART
+  |
+VERIFYING_LOCK
+  |
+TRANSPORTING
+  |
+ARRIVING_AT_DESTINATION
+  |
+UNLOCKING
+  |
+RETURNING_TO_TERMINAL
+  |
+TASK_COMPLETED
+  |
+IDLE
+```
+
+Jika ada gangguan:
+
+```
+ANY_STATE
+    |
+SAFETY_EVENT
+    |
+PROTECTIVE_STOP
+    |
+DIAGNOSIS
+    |
+AUTHORIZED_RECOVERY
+    |
+RESUME_OR_ABORT
+```
+
+Sistem ini penting agar AMR tidak asal melanjutkan perjalanan ketika terjadi kesalahan.
+
+# **9. Tahapan pembangunan yang saya sarankan**
+
+Jangan langsung membuat seluruh sistem sekaligus. Kita bangun bertahap agar kesalahan pada satu bagian tidak merusak keseluruhan proyek.
+
+## **Roadmap pengembangan AMR**
+
+1. Tahap 1
+
+   **Desain mekanik dan perhitungan**
+   - Gambar chassis 130 × 90 cm.
+   - Menentukan posisi dua roda penggerak.
+   - Menentukan posisi caster.
+   - Menghitung torsi, gearbox, dan daya.
+   - Mendesain pengunci troli.
+   - Menghitung distribusi beban.
+2. Tahap 2
+
+   **Pembuatan chassis dan sistem penggerak**
+   - Membuat rangka.
+   - Memasang roda.
+   - Memasang motor.
+   - Memasang encoder.
+   - Menguji maju, mundur, dan putar 90° tanpa muatan, kemudian bertahap dengan beban uji.
+3. Tahap 3
+
+   **Pemasangan komputer dan navigasi**
+   - Instalasi ROS 2.
+   - Integrasi LiDAR.
+   - Integrasi encoder dan IMU.
+   - Membuat peta SLAM.
+   - Menguji lokalisasi dan navigasi mandiri.
+4. **Tahap 4**\
+   **Sistem keselamatan**
+   - Safety controller.
+   - Safety scanner.
+   - Emergency stop.
+   - Rem.
+   - Pengujian jarak berhenti.
+   - Pengujian kegagalan komunikasi dan sensor.
+5. **Tahap 5**\
+   **Sistem troli**
+   - Scanner barcode.
+   - Sensor docking.
+   - Mekanisme pengunci.
+   - Sensor konfirmasi penguncian.
+   - Pengujian menarik dan melepaskan troli.
+6. **Tahap 6**\
+   **Sistem stasiun dan pemanggilan**
+   - ESP32 atau PLC di setiap stasiun.
+   - Tombol panggil.
+   - Deteksi troli penuh.
+   - Komunikasi dengan AMR.
+7. **Tahap 7**\
+   **Integrasi dan uji operasional**
+   - Perjalanan 200 meter.
+   - Pengangkutan 500 kg.
+   - Penghindaran penghalang.
+   - Pengujian putaran.
+   - Pengujian docking.
+   - Pengujian siklus berulang.
+   - Validasi keselamatan.
+
+# **10. Hal yang belum boleh kita putuskan**
+
+Ada beberapa data teknik yang masih diperlukan sebelum membuat gambar kerja dan daftar belanja komponen.
+
+| Data                                | Mengapa diperlukan              |
+| ----------------------------------- | ------------------------------- |
+| Berat troli kosong                  | Menentukan massa total          |
+| Diameter roda troli                 | Menilai kemampuan saat ditarik  |
+| Posisi titik pengunci               | Menentukan desain docking       |
+| Lebar dan tinggi bagian bawah troli | Menentukan dimensi masuk AMR    |
+| Lebar lorong                        | Menentukan ruang putar          |
+| Jumlah siklus per hari              | Menentukan baterai              |
+| Kemiringan maksimum                 | Menentukan torsi dan pengereman |
+| Kecepatan orang di area kerja       | Menentukan zona keselamatan     |
+
+Ada juga satu hal penting: bila roda troli berputar bebas, saat AMR melakukan belokan 90° troli akan mengikuti lintasan lengkung. Kita harus menguji apakah troli dapat mengikuti putaran tersebut tanpa menabrak rak, mesin, atau orang.
+
+# **11. Mari tentukan desain mekanik sebelum membeli komponen**
+
+Saya ingin kita lanjut ke gambar teknik chassis dan mekanisme docking. Untuk itu, ada tiga informasi terakhir yang sangat menentukan.
+
+## **Data mekanik troli dan area kerja**
+
+**1. Roda pada troli menggunakan apa?**
+
+4 roda caster bebas (bisa berputar 360°)
+
+2 roda tetap dan 2 caster
+
+4 roda tetap
+
+Belum ditentukan
+
+**2. Berapa tinggi ruang kosong di bawah troli?**
+
+10–15 cm
+
+15–20 cm
+
+20–25 cm
+
+Belum diukur
+
+**3. Lebar lorong yang dilalui AMR?**
+
+1,5–2 meter
+
+2–3 meter
+
+3–4 meter
+
+Lebih dari 4 meter
+
+Belum diketahui
+
+**4. Berapa kali pengangkutan dalam sehari?**
+
+5–10 siklus
+
+10–20 siklus
+
+20–40 siklus
+
+Lebih dari 40 siklus
+
+**5. Berat troli kosong**
+
+50–100 kg
+
+100–150 kg
+
+Lebih dari 150 kg
+
+Belum diketahui
+
+Kirim data mekanik
+
+**Target hasil tahap berikutnya:** saya ingin kita menghasilkan tiga gambar teknik utama:
+
+1. Tampak atas dan samping chassis AMR lengkap dengan posisi komponen.
+2. Detail mekanisme pengunci troli tanpa mengangkat.
+3. Diagram kelistrikan dan komunikasi Raspberry Pi, PLC, servo drive, LiDAR, dan safety controller.
+
+Setelah itu baru kita susun daftar komponen (BOM), spesifikasi motor, gearbox, baterai, sensor, dan perkiraan anggaran.
+
+Saya ingin proyek ini dibangun sebagai AMR industri sungguhan, dengan keselamatan sebagai persyaratan desain sejak awal, bukan fitur tambahan setelah kendaraan selesai dibuat.

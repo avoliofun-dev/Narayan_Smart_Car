@@ -1,0 +1,14 @@
+{
+  "NR-2002CDD8CBB0": {
+    "link_key": "eb6fc927782b2c605a1b73b569b59de7",
+    "paired_at": 1796574620,
+    "kind": "usb",
+    "target": "COM6"
+  },
+  "NR-F4BF2234E3EC": {
+    "link_key": "4ad608be667066b88f3b88991725a8c8",
+    "paired_at": 1796576213,
+    "kind": "usb",
+    "target": "COM8"
+  }
+}

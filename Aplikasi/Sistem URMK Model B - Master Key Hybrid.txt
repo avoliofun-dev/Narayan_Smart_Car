@@ -1,0 +1,491 @@
+Dalam sistem **URMK Model B — Master Key Hybrid**, pengaktifan robot baru dirancang seperti proses penerimaan anggota baru ke dalam sebuah organisasi. Robot tidak langsung diberi izin bekerja hanya karena USB Master Key terpasang. Robot harus lebih dahulu **dikenali identitasnya, didaftarkan, diverifikasi, diberi izin, lalu diaktifkan**.
+
+Prinsip utamanya:
+
+- Satu Owner Master Key dapat mengotorisasi banyak robot.
+- Setiap robot memiliki identitas kriptografis sendiri.
+- Setiap robot menerima izin operasi khusus untuk dirinya.
+- Setelah izin lokal diterbitkan dan diverifikasi, USB boleh dilepas.
+- Robot hanya boleh menjalankan tugas sesuai izin yang diterimanya.
+
+Saya uraikan alur yang direncanakan secara menyeluruh, mulai dari robot baru datang sampai siap bekerja.
+
+# 1. Gambaran besar proses aktivasi
+
+## URMK — New Robot Activation
+
+1. **Robot baru terdeteksi**
+
+   Robot dihubungkan ke komputer atau sistem commissioning URMK.
+2. **Pemeriksaan identitas**
+
+   URMK memeriksa identitas awal, nomor seri, dan identitas perangkat.
+3. **Owner authentication**
+
+   Owner membuktikan kewenangannya menggunakan Owner Master Key.
+4. **Robot registration**
+
+   URMK membuat Robot ID dan mencatat robot dalam Fleet Registry.
+5. **Fleet authorization**
+
+   Owner menentukan izin, jenis pekerjaan, dan batas kewenangan robot.
+6. **Authorization lease**
+
+   Fleet Operation Key menerbitkan izin digital khusus untuk robot tersebut.
+7. **Local verification**
+
+   Robot memeriksa tanda tangan izin dan memastikan izin memang ditujukan kepadanya.
+8. **Activation test**
+
+   Sistem memeriksa kesiapan identitas, konfigurasi, komunikasi, dan keselamatan.
+9. **Robot active**
+
+   Robot masuk ke armada dan boleh menerima tugas dalam batas izin yang diberikan.
+
+(USB dapat dilepas setelah otorisasi lokal valid)
+
+Alur ini mengikuti arsitektur Model B yang sudah menjadi dasar prototype v4.
+
+# 2. Tahap pertama — Robot baru ditemukan
+
+Misalnya Anda membeli satu robot baru bernama Robot A.
+
+Saat pertama kali dihubungkan ke URMK, statusnya belum boleh langsung menjadi Active.
+
+Status awalnya:
+
+**Robot A** (UNREGISTERED)
+
+---
+
+Robot ID Belum tersedia
+
+Owner Belum ditetapkan
+
+Authorization Tidak ada
+
+Operational status (Blocked)
+
+URMK kemudian mengumpulkan informasi awal:
+
+- Nomor seri perangkat.
+- Model dan jenis robot.
+- Identitas controller.
+- Versi firmware dan software.
+- Kemampuan robot, misalnya bergerak, mengangkat, atau melakukan inspeksi.
+- Identitas awal yang dapat diverifikasi.
+
+**Penting:** untuk robot fisik sungguhan, identitas awal sebaiknya sudah dibuat saat produksi atau integrasi, misalnya berupa kunci perangkat dan sertifikat identitas yang disimpan dengan aman. Prototype v4 saat ini masih membuat identitas robot simulasi di komputer, bukan membaca identitas hardware robot. Praktik provisioning perangkat juga membedakan identitas awal perangkat dan kredensial operasionalnya.
+
+# 3. Tahap kedua — Owner membuka akses Master Key
+
+Owner memasukkan USB Owner Master Key ke komputer yang menjalankan URMK.
+
+URMK melakukan pemeriksaan:
+
+1. Apakah USB memiliki struktur folder Owner yang benar?
+2. Apakah public key Owner ditemukan?
+3. Apakah fingerprint cocok dengan trusted key yang sudah terdaftar?
+4. Apakah Owner dapat membuktikan kepemilikan private key melalui challenge-response?
+5. Apakah sesi autentikasi berhasil?
+
+Jika berhasil, sistem memberikan akses kepada Owner.
+
+**Owner Authentication** (VERIFIED)
+
+Ilustrasi status setelah autentikasi
+
+- Owner identity: Verified
+- Trusted fingerprint: Matched
+- Master authorization: Granted
+- Fleet management: Available
+
+Pada tahap ini Owner memiliki kewenangan untuk menerima dan mengelola robot baru.
+
+Perlu dibedakan: Owner Master Key membuktikan kewenangan Owner. Fleet Operation Key nantinya digunakan untuk menandatangani izin operasional robot.
+
+# 4. Tahap ketiga — Registrasi robot
+
+Setelah Owner terautentikasi, URMK membuka proses pendaftaran.
+
+Misalnya Owner memilih menu:
+
+**Hybrid Fleet → Register New Robot**
+
+Sistem akan meminta informasi robot.
+
+## Contoh formulir registrasi robot
+
+Nama robot
+
+Robot A — Warehouse Assistant
+
+Nomor seri
+
+AMR-2026-0001
+
+Jenis robot
+
+Autonomous Mobile Robot
+
+Lokasi penempatan
+
+Gudang Utama
+
+---
+
+Contoh data ilustratif, bukan hasil registrasi perangkat sungguhan.
+
+Setelah data dikonfirmasi, URMK membuat:
+
+- Robot ID yang unik.
+- Pasangan kunci identitas Ed25519.
+- Public key robot.
+- Fingerprint identitas robot.
+- Entri baru dalam Fleet Registry.
+
+Contoh identitas:
+
+# URMK-RBT-0001
+
+Robot ID
+
+---
+
+Identity **Generated**
+
+Fingerprint **Registered**
+
+Fleet membership **Pending**
+
+Private key harus disimpan di robot dan tidak dibagikan ke robot lain. Pada implementasi fisik, penyimpanannya idealnya menggunakan secure element atau penyimpanan hardware yang terlindungi.
+
+# 5. Tahap keempat — Menentukan kewenangan robot
+
+Ini bagian yang sangat penting.
+
+Menurut rancangan URMK, robot tidak seharusnya mendapatkan izin tanpa batas. Owner menentukan apa yang boleh dilakukan oleh robot tersebut.
+
+Contohnya:
+
+**Robot A** (Authorization setup)
+
+**Contoh pembagian izin**
+
+---
+
+**Movement**
+
+Bergerak dalam area yang ditentukan
+
+(Allowed)
+
+**Navigation**
+
+Mengikuti rute yang disetujui
+
+(Allowed)
+
+**Cargo transport**
+
+Mengangkut barang sesuai kapasitas
+
+(Allowed)
+
+**Firmware modification**
+
+Mengubah firmware robot
+
+(Not allowed)
+
+**Fleet administration**
+
+Mengatur robot lain
+
+(Not allowed)
+
+Izin seperti ini disebut *scope*.
+
+Dengan sistem scope, Robot A tidak otomatis memiliki kewenangan yang sama dengan Owner atau robot lainnya.
+
+Contoh pembagian armada:
+
+| Robot   | Tugas             | Scope                            |
+| ------- | ----------------- | -------------------------------- |
+| Robot A | Mengangkut barang | Movement, navigation, transport  |
+| Robot B | Inspeksi          | Movement, navigation, inspection |
+| Robot C | Membersihkan area | Movement, cleaning               |
+| Robot D | Pengawasan        | Observation, reporting           |
+
+Dengan demikian, satu Master Key dapat mengatur banyak robot, tetapi setiap robot tetap memiliki batas kewenangan sendiri.
+
+# 6. Tahap kelima — Penerbitan Authorization Lease
+
+Setelah Owner menyetujui izin robot, URMK menggunakan Fleet Operation Key.
+
+Fleet Operation Key berada di USB Fleet dan memiliki private key tersendiri yang dilindungi passphrase.
+
+Prosesnya:
+
+1. URMK memuat Fleet Operation Key.
+2. Sistem memeriksa manifest Fleet.
+3. Manifest harus memiliki tanda tangan Owner yang valid.
+4. Sistem menyusun Authorization Lease untuk Robot A.
+5. Fleet private key menandatangani lease.
+6. Lease diserahkan ke penyimpanan lokal robot.
+
+Lease berisi informasi seperti:
+
+| Informasi         | Contoh               |
+| ----------------- | -------------------- |
+| Robot ID          | URMK-RBT-0001        |
+| Robot fingerprint | Fingerprint Robot A  |
+| Fleet ID          | URMK-FLEET-001       |
+| Owner fingerprint | Fingerprint Owner    |
+| Scope             | Movement, Navigation |
+| Issued at         | Waktu penerbitan     |
+| Expires at        | Waktu kedaluwarsa    |
+
+Apa fungsi lease?
+
+Lease adalah **surat izin digital** yang membuktikan bahwa robot tertentu telah mendapatkan izin dari Fleet yang disahkan Owner.
+
+Karena ditandatangani secara digital, robot dapat memverifikasi keasliannya tanpa perlu meminta USB terus-menerus.
+
+# 7. Tahap keenam — Robot memverifikasi izinnya sendiri
+
+Ini merupakan inti dari Model B.
+
+Robot tidak boleh percaya begitu saja pada file izin yang diterimanya.
+
+Robot harus memeriksa sendiri:
+
+- Apakah tanda tangan Fleet valid?
+- Apakah Fleet public key cocok dengan kunci tepercaya yang sudah disimpan?
+- Apakah Robot ID dalam lease sama dengan identitasnya?
+- Apakah fingerprint identitasnya cocok?
+- Apakah izin belum kedaluwarsa?
+- Apakah scope mengizinkan operasi yang diminta?
+
+## Local Authorization Verification
+
+Robot identity (MATCH)
+
+Fleet signature (VALID)
+
+Owner trust chain (VALID)
+
+Scope verification (PASSED)
+
+Lease expiration (VALID)
+
+---
+
+**Authorization result** (AUTHORIZED)
+
+Jika salah satu pemeriksaan gagal, robot tidak boleh masuk ke status Active.
+
+# 8. Tahap ketujuh — Tes sebelum robot diaktifkan
+
+Menurut saya, di sinilah kita perlu menambahkan satu lapisan pengembangan penting pada URMK.
+
+**Robot yang sudah Authorized belum tentu siap bekerja secara fisik.**
+
+Karena itu, status Authorized harus dibedakan dengan status Operational Ready.
+
+Sebelum diaktifkan, sistem sebaiknya memeriksa:
+
+| Pemeriksaan        | Tujuan                                       |
+| ------------------ | -------------------------------------------- |
+| Identity test      | Identitas robot valid                        |
+| Firmware integrity | Software sesuai versi yang disetujui         |
+| Controller test    | Controller dapat berkomunikasi               |
+| Communication test | Jalur komunikasi tersedia jika dibutuhkan    |
+| Sensor diagnostics | Sensor memberikan data yang layak            |
+| Safety interlock   | Sistem keselamatan siap                      |
+| E-stop test        | Emergency Stop fisik berfungsi               |
+| Operational test   | Uji fungsi tanpa menjalankan tugas berbahaya |
+
+Pemeriksaan ini merupakan pengembangan yang direkomendasikan, belum tersedia secara lengkap dalam prototype v4.
+
+Emergency Stop tetap harus berupa sistem keselamatan independen dari URMK. URMK tidak boleh menjadi satu-satunya mekanisme penghentian robot.
+
+# 9. Tahap kedelapan — Robot aktif dan USB dilepas
+
+Jika seluruh proses berhasil, robot berubah menjadi Active.
+
+**URMK-RBT-0001** (ACTIVE)
+
+# AUTHORIZED
+
+Robot telah mendapatkan izin lokal yang valid.
+
+---
+
+Owner Master Key **Verified**
+
+Fleet Operation Key **Verified**
+
+Local authorization **Stored**
+
+USB connection **Not required**
+
+---
+
+Robot dapat beroperasi secara mandiri selama lease masih valid dan sistem keselamatannya mengizinkan.
+
+Setelah itu:
+
+1. USB Owner boleh dilepas.
+2. USB Fleet boleh dilepas.
+3. Robot menyimpan lease dan Fleet public key yang dipercaya.
+4. Robot memeriksa izin secara lokal.
+5. Robot dapat menjalankan pekerjaan yang sudah diizinkan.
+
+**Catatan:** robot offline tidak otomatis mengetahui pencabutan izin yang dilakukan dari tempat lain. Ia baru mengetahui perubahan tersebut setelah menerima sinkronisasi atau kebijakan baru. Mekanisme sinkronisasi pencabutan belum tersedia pada v4.
+
+# 10. Bagaimana jika proses aktivasi gagal?
+
+URMK harus memiliki sistem penanganan kegagalan yang jelas.
+
+| Kondisi                       | Tindakan sistem                    |
+| ----------------------------- | ---------------------------------- |
+| USB Owner tidak valid         | Tolak autentikasi                  |
+| Fleet manifest tidak valid    | Tolak penerbitan lease             |
+| Robot ID duplikat             | Tolak registrasi                   |
+| Fingerprint tidak cocok       | Blokir proses aktivasi             |
+| Lease kedaluwarsa             | Tolak otorisasi                    |
+| Scope tidak sesuai            | Tolak tugas                        |
+| Pemeriksaan keselamatan gagal | Jangan aktifkan robot              |
+| Kunci robot hilang            | Masuk prosedur pemulihan identitas |
+
+Status robot sebaiknya dibagi menjadi:
+
+**UNREGISTERED** (Belum terdaftar)
+
+---
+
+**PENDING** (Menunggu persetujuan)
+
+---
+
+**AUTHORIZED** (Izin valid)
+
+---
+
+**ACTIVE** (Siap beroperasi)
+
+---
+
+**SUSPENDED** (Ditangguhkan)
+
+---
+
+**REVOKED** (Izin dicabut)
+
+---
+
+**RETIRED** (Pensiun dari armada)
+
+# 11. Bagaimana jika Owner membeli 100 robot baru?
+
+Di sinilah konsep Universal Robot Master Key menjadi menarik.
+
+Owner tidak perlu memiliki 100 USB berbeda.
+
+Contohnya:
+
+- Owner memiliki satu Owner Master Key.
+- Owner memiliki satu Fleet Operation Key.
+- Robot A sampai Robot Z memiliki identitas sendiri.
+- Masing-masing robot mendapat lease sendiri.
+- Setiap robot memiliki scope dan masa berlaku sendiri.
+
+Owner bisa mengelola semuanya dari satu Fleet Management Dashboard.
+
+Contoh tampilan yang kita tuju:
+
+**URMK Fleet Control** (Illustration)
+
+# 100
+
+Registered
+
+# 85
+
+Active
+
+# 15
+
+Pending / Offline
+
+---
+
+**RBT-001**
+
+Warehouse Robot
+
+(Active)
+
+**RBT-002**
+
+Inspection Robot
+
+(Active)
+
+**RBT-003**
+
+Cleaning Robot
+
+(Pending)
+
+**RBT-004**
+
+Delivery Robot
+
+(Active)
+
+Angka dan robot di atas hanya contoh rancangan dashboard, bukan data operasional.
+
+# 12. Apa yang sudah ada dan apa yang perlu dibangun?
+
+Saya ingin membedakan dengan jelas antara kemampuan prototype v4 dan rancangan pengembangan selanjutnya.
+
+| Fitur                                    | Status v4      |
+| ---------------------------------------- | -------------- |
+| Owner authentication                     | Tersedia       |
+| Fleet Operation Key                      | Tersedia       |
+| Owner-signed Fleet manifest              | Tersedia       |
+| Registrasi robot simulasi                | Tersedia       |
+| Robot ID dan identitas Ed25519           | Tersedia       |
+| Authorization Lease                      | Tersedia       |
+| Verifikasi lease lokal                   | Tersedia       |
+| Simulasi USB removal                     | Tersedia       |
+| Simulasi operasi robot                   | Tersedia       |
+| Aktivasi robot fisik                     | Belum tersedia |
+| Factory identity / hardware identity     | Belum tersedia |
+| Firmware integrity attestation           | Belum tersedia |
+| Controller dan sensor integration        | Belum tersedia |
+| Sinkronisasi pencabutan melalui jaringan | Belum tersedia |
+| Hardware E-stop integration              | Belum tersedia |
+
+## Rekomendasi saya untuk pengembangan URMK berikutnya
+
+Saya menyarankan kita menjadikan proses ini sebagai modul tersendiri bernama **Robot Enrollment & Activation System (REAS)**.
+
+Modul ini bertugas mengelola siklus hidup robot baru:
+
+1. **Discovery** — menemukan robot baru.
+2. **Identity Verification** — memverifikasi identitas perangkat.
+3. **Registration** — membuat identitas dan memasukkan robot ke Fleet Registry.
+4. **Authorization** — Owner menentukan hak akses.
+5. **Credential Provisioning** — menerbitkan dan menyimpan lease.
+6. **Validation** — memeriksa kesiapan teknis dan keselamatan.
+7. **Activation** — mengubah status menjadi Active.
+8. **Lifecycle Management** — memperpanjang lease, menangguhkan, mencabut, memulihkan, atau memensiunkan robot.
+
+Urutan ini juga sejalan dengan prinsip provisioning perangkat tepercaya: identitas unik, penerbitan kredensial, konfigurasi, validasi, dan aktivasi harus menjadi proses yang tercatat.
+
+**Satu keputusan arsitektur yang perlu kita tetapkan:** menurut saya, robot baru harus selalu masuk sebagai `UNREGISTERED` dan tidak boleh langsung aktif. Hanya Owner yang dapat menyetujui pendaftaran dan menerbitkan otorisasi awal. Teknisi boleh melakukan instalasi dan pemeriksaan, tetapi tidak boleh mengambil alih kewenangan Owner.
+
+Dengan pola ini, URMK bukan sekadar USB untuk membuka robot, melainkan sistem pengelolaan identitas dan izin seluruh armada robot dari awal sampai akhir. Langkah berikutnya yang paling tepat adalah menyusun spesifikasi teknis REAS beserta diagram alur, status, struktur data, dan rancangan layar aktivasi sebelum mulai mengubah kode v4.

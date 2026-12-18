@@ -1,0 +1,960 @@
+# **Roadmap Pengembangan AGV Berbasis ROS 2**
+
+## **Dari Raspberry Pi Zero 2 W sampai Autonomous Mobile Robot**
+
+Kita akan membangun AGV secara bertahap, bukan langsung membuat robot autonomous yang kompleks. Setiap tahap harus menghasilkan sistem yang benar-benar bisa diuji secara fisik, sehingga ketika terjadi masalah kita tahu apakah masalahnya berasal dari motor, sensor, komunikasi, ROS 2, atau navigasi.
+
+Target akhirnya adalah sebuah **AGV prototipe yang mampu bergerak, menerima perintah, membaca sensor, membuat peta, dan melakukan navigasi otomatis**.
+
+[Design and Development of an Autonomous Mobile Robot for Unstructured Indoor Environments](https://images.openai.com/static-rsc-4/FtTM7jJjB6fjTkF0nv7LFEqx3jgBfjZpfffCxRMrnMkSRwD4bTZPBmG0Kk73JZCXosaAmfAVYYqPiKCDPHADgij7DuKRcO1lrWjEdcH1gXY3r9zqRo2kUpImF_fiRPaeblNb6cRhucP0MFLWsDE223eGFqUR4wFaWSClIJF8kNc?purpose=inline)
+
+[LiDAR搭載 ライトローバー : ロボットショップ / Robot Shop ロボット関連商品の専門店](https://images.openai.com/static-rsc-4/0_lIlapvE7exwAEAW7i3Ty4g3T-VN9uWIHv8oA4O30pnIleWDX9sABRbG-4sG5No_abJ5Xw5FcxTFrsISUqsnBzWIwwxRF7skxSoes_jR4fryrugJJMlVnyPGZyW4lU3idjzzTXTkNGjx0-kD8JfuT3uUMsjDFBOmJ5O2JHfTAg?purpose=inline)
+
+[Autonomous Mobile Robot UGV with Lidar Navigation | World of Robots  – www.svet-robotu.cz](https://images.openai.com/static-rsc-4/lrUH0PnbNvrPAgvKwAsxppDQhjrTvMaWevMqL7mewiE3W7jzOf15o2c5DvUvNji9yhOxmLs8mOFKuMOaE3VsXYT0m2ovinrxHfPqVDhri_dmC7iDCZEJf64fV5gzLMpP5Xig_Jp5SwJEfr5VX4YEFx20Xzxdh7TuwMiZtepKxX4?purpose=inline)
+
+10
+
+## **1. Arsitektur hardware yang akan kita bangun**
+
+Kita menggunakan pendekatan dua komputer: Raspberry Pi sebagai otak robot, dan ESP32 sebagai pengendali hardware real-time.
+
+**LEVEL 1 — ROBOT BRAIN**
+
+## **Raspberry Pi Zero 2 W**
+
+ROS 2 · Python · Wi-Fi · Decision Making
+
+UART / USB Serial — komunikasi command & telemetry
+
+**LEVEL 2 — REAL-TIME CONTROLLER**
+
+## **ESP32**
+
+Encoder · PID · PWM · Motor control · Safety
+
+Motor driver · sinyal PWM
+
+**LEVEL 3 — MECHANICAL SYSTEM**
+
+Motor kiri · Motor kanan · Roda · Chassis
+
+**SENSOR SYSTEM**
+
+Encoder · Ultrasonik · IMU · LiDAR · Battery monitor
+
+### **Pembagian tanggung jawab**
+
+| Sistem         | Tugas                                     |
+| -------------- | ----------------------------------------- |
+| Raspberry Pi   | ROS 2, command, komunikasi, navigasi      |
+| ESP32          | Kontrol motor, encoder, PID, safety       |
+| Motor driver   | Mengalirkan daya ke motor                 |
+| Encoder        | Feedback kecepatan dan jarak              |
+| IMU            | Orientasi dan gerakan                     |
+| LiDAR          | Deteksi lingkungan dan mapping            |
+| Emergency stop | Memutus atau mengamankan tenaga penggerak |
+
+# **2. Roadmap 12 tahap pengembangan**
+
+Roadmap ini disusun dari nol dengan pendekatan project-based learning. Kita bukan hanya belajar ROS 2, tetapi setiap tahap membangun komponen AGV yang dapat digunakan di tahap berikutnya.
+
+## **Roadmap pengembangan**
+
+Target durasi: 12–16 minggu · 5–8 jam/minggu
+
+1. **Tahap 1 — Persiapan hardware & sistem Linux**
+
+   1 minggu · Raspberry Pi, Linux, jaringan
+2. **Tahap 2 — Instalasi ROS 2**
+
+   1 minggu · Workspace, nodes, topics
+3. **Tahap 3 — ROS 2 fundamental**
+
+   1 minggu · Publisher, subscriber, service, action
+4. **Tahap 4 — ESP32 motor controller**
+
+   1–2 minggu · PWM, encoder, PID
+5. **Tahap 5 — AGV teleoperation**
+
+   1 minggu · Robot bergerak melalui ROS 2
+6. **Tahap 6 — Sensor integration**
+
+   1 minggu · Ultrasonik, IMU, encoder
+7. **Tahap 7 — URDF & robot model**
+
+   1 minggu · Model robot digital
+8. **Tahap 8 — Simulation**
+
+   1 minggu · Gazebo / simulasi robot
+9. **Tahap 9 — Odometry**
+
+   1 minggu · Estimasi posisi robot
+10. **Tahap 10 — LiDAR & SLAM**
+
+    1–2 minggu · Mapping ruangan
+11. **Tahap 11 — Autonomous navigation**
+
+    2 minggu · Nav2, path planning, obstacle avoidance
+12. **Tahap 12 — AGV final integration**
+
+    2 minggu · Testing, safety, dokumentasi, demo
+
+# **Fase 1 — Persiapan robot**
+
+## **Tahap 1: Persiapan hardware & Linux**
+
+**Target:** Raspberry Pi menjadi komputer robot yang bisa diakses tanpa monitor (headless).
+
+### **Hardware**
+
+- Raspberry Pi Zero 2 W
+- MicroSD 32 GB atau lebih, kualitas baik
+- ESP32 DevKit
+- 2 DC geared motor
+- Driver motor yang sesuai
+- Chassis 2WD
+- Battery pack
+- Kabel USB / UART
+- Emergency stop switch
+
+### **Pekerjaan**
+
+- Instal OS 64-bit yang kompatibel.
+- Konfigurasi Wi-Fi.
+- Mengakses Pi melalui SSH.
+- Memahami Linux Terminal.
+- Menggunakan `apt`, `systemctl`, `journalctl`.
+- Mengatur IP dan hostname robot.
+- Membuat backup image SD card.
+
+### **Output**
+
+Robot Brain sudah dapat diakses melalui jaringan, misalnya:
+
+```
+ssh agv@agv-robot.local
+```
+
+[Raspberry Pi Zero 2 W Essential Bundle](https://images.openai.com/static-rsc-4/vaeZ_umyQ-suuGoWl-eCOK18tHtQiag0F_x40Nol7qqaoQaHm8QwaMBojzFO3_TwoWBRtRWE_FSCQe7CUZ-Cb6xgC4PrS77SOR5sWZFe3CqgiogKmvUR0OUVz5yFQqIb2-QRRkvEfo8BjN1UBCzMxOwiCFihL5jHtBy2tQOK9kA?purpose=inline)
+
+[Networking | Articulated Robotics](https://images.openai.com/static-rsc-4/3tucBumZzlcEKa7jZ6MVEPNc5zOX8lGZbuo54W3B0HBiP_eVs1MqFkh6QpVVs3AAVuxaeXNMPi3vh5RkX10qjfv_FeBnpXKoTbkbwumbe1dprr6JhkI8LTpvkS1p4vxile713uGHYzJZHklolTbbK2XKNxqn3HUhbWI0PjmTRCc?purpose=inline)
+
+[Técnico em Eletrônica - Placas Eletrônicas | Venda, Reparo e Retrofit - Ferramentas de Construção - Vila Santa Alice, Duque de Caxias 1367117409 | OLX](https://images.openai.com/static-rsc-4/FSs_vd5p_AHmjZeC3EsDkfIhdVc405XzKgrPSV-wdEvLdEgWTYhNpJCtSogQArl87uDQP5mSiYar1dN9f3BhAW9hlR7sKUjueROsBhAPzUVSvHhtLo7-wiV1DDJiMQfM0aTbaamvIXnvYLM1YcxlIi3KnPMfurRJFv7TMSqHEDc?purpose=inline)
+
+[Differential drive robot using ROS2 and ESP32 | Marcio Montenegro](https://images.openai.com/static-rsc-4/6ccT7AxCne22xY9yfORfSmhgClwaeESSKGu2bH16KQk5uTTPQgaxJQuqTb4YcUKbTtig3iLRkROcd7NHR-uv42N356zvIoxuwPo8SxhIgsvkx_lYMCI9fwQLLc0zAmG5TAwCYTdp1aCki2-LGI2GX29G-QOBZRy3wiWHjFruFkc?purpose=inline)
+
+[Robot Control with ESP32 and Raspberry Pi | by Edgardo Peregrino | Medium](https://images.openai.com/static-rsc-4/PqLScRKFpCIK1ysrzZZEfDRHV33gSqTLi3PtPCOD2p6FFAFq1wWDuhpGvnnvJY5MOPyrZ2m_4ZwLeE9XeuipJxGOTOASzF3zmLgShC4Pvbxa7NqPLaP6mcf4QVg4rj210f83h2a6eJ1wfaNK-Blr--povKEhamK_8UxaL2s25Qo?purpose=inline)
+
+[The Quiet Joy of Seeing Your First Robot Work and Everything That Went Into Building It | by Nipunitha Pabba | Jan, 2026 | Medium](https://images.openai.com/static-rsc-4/7iwNuCVpeoUxZ5-uRsraDOh5GrWfqxdVJZ-LuYJ81GIl3UrSbyLZREavecwR8cWnsMPzGnEXHTyxHn57UVEB4Z90lobNnxVBxyRMhhNzye3NhsduOEuf2lVlvxlwX-FVZggMDPR9EXME7G9grEBGwRZ_M1AYWyz21BP5IeDSwog?purpose=inline)
+
+## **Tahap 2: Instalasi ROS 2**
+
+**Target:** ROS 2 berjalan di Raspberry Pi dan dapat menjalankan node pertama.
+
+### **Materi**
+
+- Apa itu ROS 2?
+- ROS 2 distribution
+- Workspace
+- Package
+- Node
+- Topic
+- DDS communication
+
+### **Struktur project**
+
+```
+agv_project/
+├── ros2_ws/
+│   └── src/
+│       ├── agv_bringup/
+│       ├── agv_description/
+│       ├── agv_hardware/
+│       ├── agv_control/
+│       ├── agv_sensors/
+│       └── agv_navigation/
+└── firmware/
+    └── esp32_motor_controller/
+```
+
+### **Praktik**
+
+1. Install ROS 2.
+2. Membuat workspace.
+3. Build menggunakan `colcon`.
+4. Menjalankan node.
+5. Mengecek node dengan `ros2 node list`.
+6. Mengecek topic dengan `ros2 topic list`.
+
+Catatan: untuk Zero 2 W, instalasi dan beban software perlu dijaga tetap ringan. ROS 2 pada ARM64 lebih mudah menggunakan konfigurasi OS 64-bit yang didukung atau Docker, sebagaimana panduan ROS 2 Raspberry Pi.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://repo.test.ros2.org\&sz=32)
+
+ROS 2 Documentation: Jazzy documentation+1
+
+
+
+# **Fase 2 — Menguasai ROS 2 dan mengendalikan hardware**
+
+## **Tahap 3: ROS 2 fundamental**
+
+**Target:** Mampu membuat sistem komunikasi antarprogram robot.
+
+### **Materi yang dipelajari**
+
+| Materi      | Fungsi                                  |
+| ----------- | --------------------------------------- |
+| Node        | Program independen di dalam robot       |
+| Topic       | Komunikasi data realtime                |
+| Publisher   | Mengirim data                           |
+| Subscriber  | Menerima data                           |
+| Service     | Request & response                      |
+| Action      | Tugas yang memiliki proses dan feedback |
+| Parameter   | Konfigurasi node                        |
+| Launch file | Menjalankan banyak node sekaligus       |
+| TF2         | Relasi koordinat robot dan sensor       |
+
+### **Project**
+
+Buat 3 node sederhana:
+
+```
+temperature_node
+       │
+       ▼
+  /robot/temperature
+       │
+       ▼
+ monitoring_node
+       │
+       ▼
+  status_node
+```
+
+Kemudian belajar menggunakan perintah:
+
+```
+ros2 node list
+ros2 topic list
+ros2 topic echo /robot/status
+ros2 topic info /robot/status
+ros2 service list
+ros2 param list
+```
+
+### **Output**
+
+Anda mampu membuat aplikasi ROS 2 tanpa bergantung pada tutorial untuk setiap langkah.
+
+## **Tahap 4: Membuat ESP32 menjadi motor controller**
+
+**Target:** ESP32 mampu mengendalikan motor robot secara mandiri dan menerima command dari Raspberry Pi.
+
+[Differential drive robot using ROS2 and ESP32 - Hackster.io](https://images.openai.com/static-rsc-4/bUqUkHXX5jucb_DIJ3SrCMVdWWUQu6LV-CwJqcqROGRvHUOixC2On7rNFvkblAgCSS29_rCu9nNbndf8J5JHMXWT_BP4PSxuXEmyvX8_u3rbW-aiA45gwxjiRzt4v-F0Ql-ND4j0wsBk6bE3wB6yHFUyfFdCXHhY-ElnmPNrePs?purpose=inline)
+
+[Maker Drive H-Bridge Motor Driver – 2.5–9.5V Dual Channel – Voltaat](https://images.openai.com/static-rsc-4/YHZQTB1hJoy8zIqNH8HvLTxxyb52c64p85NG5OhZzgqZDEoi5lur4rseoIx82CGI5Y-5yQ0tmBBZIZsZbYmu4bw7Lh4G5NVoyka2eEumqebGBkdMaRiPV9EwMN_bhT9S43dsZPQNCgilm8dXNjznqKnrqC0eGyr4zhBBu9_XspU?purpose=inline)
+
+[Gallery | BO Motor With Encoder Gives Precise Movement | Hackaday.io](https://images.openai.com/static-rsc-4/PL7BNR93LdWMYOodY0085pcs1VMozVt6RIMay338aLeD4v0l7yU9Abdz2i4iCFcv6R-LZbfrUDxdGj8Xm5Hm6AhnN-0Ra9R9fVV3c2gAazfBZiE91acos6KUdt9aXFO5EIFvlY6nWCBfK4PUXeGTdTFt3MqBAv9YIOf_ScOgqV4?purpose=inline)
+
+[Reading the encoder value of N20 motor using ESP32 - Hackster.io](https://images.openai.com/static-rsc-4/FyDeEAnrAP7ieYjD0yJJnZePkjSDXplxhLP3FzuiqC_tHOz9u6Kk7bSKLo6vX9wFhFTL87cOY8ftCU-SFAKJk1f9K4OtB1lFvGxchWe3SqP4vAkcX3xZ4KkuH7e5lJkjGp0cM96qiLnyO-FiCt90irefCLOasjXXn7nsFu9OySQ?purpose=inline)
+
+[7Semi VIKRAM-3010D 10A Dual Channel DC Motor Driver 5V To 30V For Robotics And Automation](https://images.openai.com/static-rsc-4/Hm94lLJ2ZM7HYQ2s2d8VGW800698jbNYjpRAqPvum8wA-yrD4H3SpU9viJak5W9o-YFAElJczcNWfRbd-dp-QOXwYVL2b7TsR7lgLu_JAsmidT_kPrUkEt-72pt8YT_zXCDF-0Vsi-CfCITEKWCxJsgSgBaRJ4-uVK5ETjbMaTY?purpose=inline)
+
+[JetBot ROS AI Kit Acce 			 			 			 | Điện tử ProE](https://images.openai.com/static-rsc-4/6QLsS44PNGcLU5CHoFQFZR6o26FZpbDM0k6R8aHNGSxlZGMfgN9EnBqNIULKbXtLZNtPgc-jpFvB2KrDWcv2jA8FY0D0e6uNIf8G-WOXVFG-updWF2Ctu3JkuXHpkpqT0oba9L8ggv5YluX65_VrnxaqNyK-v2Jv7IrV95zKN0U?purpose=inline)
+
+[How to Drive a DC Motor Using L298N and ESP32 With Arduino IDE : 7 Steps (with Pictures) - Instructables](https://images.openai.com/static-rsc-4/BHXTx2klBv5Uzh1vuqWcmvfpi02GQ6uNpeZRaNOqAUmPYZga4JOWnMYfpSC-daPX_fQ6ij5gxJzDynY9b6YCns0i1Cr7Vn4BDpuU5apc9D5qksuxfE3GWEXXvYv3VGFBHCUeX2ycr0M_FCkcmdtfo4BgkUw0MBt2vc4L9nSYSi4?purpose=inline)
+
+### **Firmware ESP32**
+
+Fungsi yang kita bangun:
+
+- PWM motor kiri.
+- PWM motor kanan.
+- Arah forward dan reverse.
+- Pembacaan encoder kiri dan kanan.
+- Penghitungan RPM.
+- PID speed control.
+- Command timeout.
+- Watchdog.
+- Emergency stop input.
+- Feedback status motor.
+
+### **Contoh komunikasi serial**
+
+Raspberry Pi mengirim:
+
+```
+{"left":0.25,"right":0.25}
+```
+
+ESP32 memberikan feedback:
+
+```
+{
+  "left_rpm": 35.4,
+  "right_rpm": 36.1,
+  "battery": 12.1,
+  "status": "OK"
+}
+```
+
+Untuk prototipe awal, serial protocol berbasis JSON cukup mudah untuk debug. Setelah stabil, kita dapat mengubahnya ke protokol binary atau format yang lebih efisien.
+
+### **PID control**
+
+Targetnya bukan hanya motor berputar, melainkan motor mampu mempertahankan kecepatan.
+
+Contoh:
+
+- Target: 40 RPM.
+- Motor tanpa PID: kecepatan berubah saat beban bertambah.
+- Motor dengan PID: PWM disesuaikan agar RPM mendekati target.
+
+### **Output**
+
+Robot bisa mempertahankan kecepatan motor kiri dan kanan meskipun beban berubah.
+
+## **Tahap 5: Teleoperation — mengendalikan robot melalui ROS 2**
+
+**Target:** Robot bergerak maju, mundur, belok, dan berhenti menggunakan command ROS 2.
+
+### **Alur**
+
+```
+Keyboard / Web Controller
+          │
+          ▼
+      ROS 2 Node
+          │
+          ▼
+    /cmd_vel topic
+          │
+          ▼
+   Differential Drive
+          │
+          ▼
+      Serial Bridge
+          │
+          ▼
+        ESP32
+          │
+          ▼
+       Motor
+```
+
+Kita mulai dengan:
+
+- Forward.
+- Reverse.
+- Turn left.
+- Turn right.
+- Rotate in place.
+- Stop.
+- Speed adjustment.
+
+ROS 2 menggunakan message `geometry_msgs/msg/Twist` untuk command kecepatan linear dan angular.
+
+Contoh:
+
+```
+ros2 topic pub /cmd_vel geometry_msgs/msg/Twist \
+"{linear: {x: 0.2}, angular: {z: 0.0}}"
+```
+
+Robot akan menerima perintah untuk maju dengan kecepatan linear tertentu.
+
+### **Output**
+
+Robot sudah dapat dikontrol melalui ROS 2, bukan melalui program Arduino/ESP32 manual.
+
+# **Fase 3 — Robot mulai memahami kondisi fisiknya**
+
+## **Tahap 6: Integrasi sensor**
+
+**Target:** AGV dapat membaca lingkungan dan keadaan robot.
+
+[SparkFun Inventor's Kit Experiment Guide - v4.1 - SparkFun Learn](https://images.openai.com/static-rsc-4/-k8-jy6D0DY-J1SW6UKB5lEGBQoWp9Wspgdn_h13qX1pNj9EdpFoUfIEO-3mXrkx1s-x_go9c3hnC0a5aHXlCcsw9eCGbXlAexEZQ26FScktn9B5lGjJdLAOLnbI-bIpdJYuPgO79pGAMd-RBICE24qAHhEj5BkLR-hMYZk9VA8?purpose=inline)
+
+[Module 6 DoF SEN-MPU6050 | Gotronic](https://images.openai.com/static-rsc-4/peWOC0W5oQra5q3LvFmN4ySYDdrAQAtEFNf7BwwzbPH4BRA5hPoJ5djyBOJeKKJMVAQlM2fYtFPjFH_Xi3xORuUxOL2Fxopr75Eb3jpVGpuT7x2ut_T3iRSo6G3gLl75jsgb6cfmNxLVYvhDmBEGtn0kJOu1R6JK6qxrUTcamxI?purpose=inline)
+
+[Encoder for Pololu Wheel 42x19mm](https://images.openai.com/static-rsc-4/o_ySptV0Wj156YB77te3T83IvmQKq80srQZA8fYagKzuG57UCqH7XNzfVeF_PNUcmNkJtmBzjTp72bBmNcCYAkTL-ZRsUBonaH1V2Ot1rne5yH50Mk7rHtB4H95Crejh5KR0udMq9YrEVcxzGp8YU5OZOOvMwhSo043sj3G5goA?purpose=inline)
+
+[HERMES: Hazardous Environment Reconnaissance and Mapping Exploration System | Design Projects](https://images.openai.com/static-rsc-4/NMtGTn0W6WwpHIro7bjBVI3TTmrMlTRLyymRS8AJxUwTNHuzl2l5EBQaYWJw_4WmlgIiSrFf81XyRV0oas0DxpA-MOzEa0WAHl1WM85rOkj_R8e6Ydp_7JIgqKcex9leZfqqJNGEfBKKkCLKbn8VFC7q0sqHYAq500zvPAWCdEs?purpose=inline)
+
+[Wheel Encoder Kit](https://images.openai.com/static-rsc-4/WSO1yj1f8fGC0N4V8TDLHKE0atU4J10f1Vr4-eKFCAlFOkNeRiTgl7Kx6ZrXdtNGmbpjoymNetqZlVvdAdYcq-TT5MLpKzFvJT8YnptAXKOQFi1aIYXRhtaCTf6yFjGBBAqqYH2u4ZHU8ViQnnPj178yz8udD9oQbXstSkU6pLA?purpose=inline)
+
+[HUAYUXIN 4WD Smart Robot Kit Transparent Chassis Obstacle Avoidance Robotic Starter Kit IED Code C++ Program - Walmart.com](https://images.openai.com/static-rsc-4/ri18DnQLc7SfgX79rWLwcEKDU3vfN6gZAsSo0O3y7EiOPdyhxQUTE-un7MH49b24OIhdUtdaKL29ctaNOXTu19mMTQslzasLmssVPgZ6W11Qn99dG_s4W7Mmvfeq-kgYGoJpCGdRrTEXLFY1akS64E_Ii1tT5OQmQ6pcTq3TjZ8?purpose=inline)
+
+Sensor kita integrasikan satu per satu.
+
+| Sensor          | Data                     | ROS topic         |
+| --------------- | ------------------------ | ----------------- |
+| Encoder         | RPM, jarak roda          | `/wheel_states`   |
+| Ultrasonik      | Jarak obstacle           | `/distance/front` |
+| IMU             | Accelerometer, gyroscope | `/imu/data`       |
+| Battery monitor | Tegangan, level baterai  | `/battery_state`  |
+| LiDAR           | Scan lingkungan          | `/scan`           |
+
+### **Project**
+
+Membuat dashboard telemetry robot:
+
+- Kecepatan kiri dan kanan.
+- Jarak yang ditempuh.
+- Jarak obstacle.
+- Tegangan baterai.
+- Status Wi-Fi.
+- Status komunikasi Raspberry Pi–ESP32.
+- Status emergency stop.
+
+### **Output**
+
+Robot sudah memiliki sistem telemetry yang dapat dipantau.
+
+## **Tahap 7: Membuat model robot digital — URDF**
+
+**Target:** Membuat model AGV dalam bentuk digital yang merepresentasikan robot fisik.
+
+[Setting Up Odometry — Nav2 1.0.0 documentation](https://images.openai.com/static-rsc-4/-FP12fg4bJcbxNGI8_pM_M8N2CYwVAzZ-2XHdIPYZZtcbYhf1f0RwkvQubbgEjADteqEvix5YisAgzSPmsDJViJRUAsKLiT88yOXtVkKb_BhcJVHt03nUdx8FW6JX47FN17fY3vPz7ZBJJMc-dJn0-QX2J0rbTL3MJv9tx6xlyA?purpose=inline)
+
+[ROS 2 Robotics Modeling with URDF and RViz2 | Akhileshwar Pratap Singh posted on the topic | LinkedIn](https://images.openai.com/static-rsc-4/HuvLojz7FTO-yn96ElCLTodpAkK-_84l7qa6HG2jdsqwmQrjJK-81mIAtXOSo1i_-oOaKQrAneVO0sW5wsiQ9nKE7gD4FLAnMUlJvTcY6NCsETo3xzxJl0Ks8UwipU60P9luaarON4Je2V1nsBIp0DhDYM2G274lZT1Pv9NA7Ko?purpose=inline)
+
+[Robot Description - DiffBot Differential Drive Mobile Robot](https://images.openai.com/static-rsc-4/Sfw0LRqTJXY0fsZRe_KMirh4j-dXwqCRoW_AMoDHJPqlQNx8d8cbsqN5hhkVlRxCMhd3gkNSpSzrh8P1ucqeGNM5TzhJHBVxaOpFFnPXEel2JS5wOZk95RkGd3jjpikLQuU4tJ7W_I_ozbPvI8yjdTcwoDDb9uMx6op6Ulr9bJo?purpose=inline)
+
+[ROS2 Navigation: Transformations](https://images.openai.com/static-rsc-4/JUrzSCwdtj9COJe_rdImjSHe5y9S2MFI90xGNqqZNZFnYlS329ZEvK5G0r35IwNrumH5iA_vvFuZ7pnw0Ig1V5-XLqBYws3wjuakys_m11daM85pOIf8oxta8ikEiJSXD2C3qltxtwOQ7VOvs5E8tGEH78MFBJKwSCdjlMH4ZM4?purpose=inline)
+
+[Robot Operating System: How to Create a Robot Simulation Model | by Sebastian | Medium](https://images.openai.com/static-rsc-4/vZImP_qr96yBj3iTYV_vBT87LkG2RLbqbJPGedWE0LKmXQfegA6Ubdd0bdcmJVTbropKx3dUyAy44XM6r6xUJlPpw0nIl5tAkn_dp3EB5cOu2-YggiTilhkr9IwcWtt0jmWK94btAFLQycZe1qblogno_6YWkQgLETnxyFVAdKI?purpose=inline)
+
+[navigation - hector_slam/gmapping with T265 (odometry) and RPLidar - Robotics Stack Exchange](https://images.openai.com/static-rsc-4/e_otju73UH3p-Ps_uaQiMYBlvdrd-i1fQNySc8G7KmyUAlKL6Bo84hYMnJmLu44OcjwsZgSLHRoH5g4SH2ASg7RcwHmPsuNyObsvAgRMScPxYpj6UEIkZZvza5FBcS0HJo10RY52l4PUFg4t0eEhAv6sxpDiCwU_S4ce3ARVONY?purpose=inline)
+
+[URDF Introduction: ROS2 GoPiGo3 gpgMin.urdf - GoPiGo - Modular Robotics Forum](https://images.openai.com/static-rsc-4/6DLT-hLv7o77qkY74W13g7JwbGesaBwmZY6lm-Q3fW_rf1hTAhsKeRryBt0EEUYulA6SAWRKujVwHEpLiZUGBjHnzI9HocBLpY5mN9fq5-UTC3-LtQhr8yOnrRbEQv_pw3VAvneUnAezomcJ-Jt_TjekjVu1xp8EOvD4iqVSDWM?purpose=inline)
+
+Kita mempelajari:
+
+- URDF.
+- Links.
+- Joints.
+- `base_link`.
+- `base_footprint`.
+- `left_wheel_link`.
+- `right_wheel_link`.
+- `laser_frame`.
+- `imu_link`.
+- TF tree.
+
+### **Struktur model**
+
+```
+base_footprint
+      │
+      ▼
+   base_link
+   ├── left_wheel
+   ├── right_wheel
+   ├── caster_wheel
+   ├── imu_link
+   └── laser_frame
+```
+
+Model harus menggunakan dimensi yang mendekati robot fisik:
+
+- Panjang chassis.
+- Lebar chassis.
+- Diameter roda.
+- Jarak antar roda.
+- Posisi LiDAR.
+- Posisi IMU.
+
+### **Output**
+
+Robot dapat divisualisasikan di RViz dengan koordinat dan struktur yang benar.
+
+## **Tahap 8: Simulasi robot di Gazebo**
+
+**Target:** Robot dapat diuji secara virtual sebelum pengujian hardware.
+
+[Autonomous Navigation (Gazebo) - OriginBot智能机器人开源套件](https://images.openai.com/static-rsc-4/Wn-69a88apzKhcs9KwOGZgPPSvvZEAkF2d1f4cN_zclfwLF0tmKH5kf1YNEikSiO5ul35ReDx-3i0P2nyxYBHl2801RwWs3AJDTJYiafMUxvpaJrJXzmikVQ-FWAmgy5P00QSHJZOmKWKEny-dNoJdLtbvMFXSye9U5GEJ2FYOk?purpose=inline)
+
+[Pick & Place in Gazebo with Nav2 and Moveit2 - Projects - Open Robotics Discourse](https://images.openai.com/static-rsc-4/DhMS-65Tfa1nt0FivBHed3RLyU9-LR0uunlB6_N3j7NiSK66aOB86bNf0Z9wyr3gQF46jG7OuUtwYMyJpDUwnZEoFlA-aVxInFcpmstci7TKB-MoU4xoKQvBNY_xfWENqJ97fdjXuymB5ItDm3mFWZkiGU6gpE-lWd5dNj5_R24?purpose=inline)
+
+[ROS2 Jazzy Tutorial: Develop and Control Gazebo Model of Mobile Robot in ROS2 and Python – Fusion of Engineering, Control, Coding, Machine Learning, and Science](https://images.openai.com/static-rsc-4/Rauw_KUbR_xa3C_SYNXTfKyuhHziOWNRlY1xzpnDFLWw6d3XvSshVEubnpb5Z5vv4fcxcd7tn18vseZ1OqKYHiuigxKbQJuBvPQNq6DjWLpPvz4AudhKhgbfmP4LI5Jlv_5IAlRHouIwEDHpGvZxTSd4fNUIu5dSJKVarVRwHWc?purpose=inline)
+
+[Navigate To Pose and Pause Near Goal-Obstacle — Nav2 1.0.0 documentation](https://images.openai.com/static-rsc-4/fzBHIPoLRlNxfG5JsSivNCtF1gwbKz9qJKGEfayDbobfl84hhhK0-8cFSzAK0s9fxbq8VAYK9fHFzw5T3iL5YbLOk4soWYWgiT_Nw-4_U9sdAXWUzvpe7NZQyHDmTCjQoPd-qBh8cv5ntYpTPQNTwYzPLyEzbMSkVqsP37gXSxg?purpose=inline)
+
+[Multi Robot: Amazon Warehouse - Robotics Academy](https://images.openai.com/static-rsc-4/J2mfOd9SX0qNUEi5yJqWM5eT-zbx09i8EvqRIvZo_Q5wI7W25eDABEFK5T7xqMqrbMbKttRWxMeLacPu-fVyR0ncj5KJOO9RorGy2Aj8bILCRPY9Guk1s9K0N0dAN6kQ_P6Ma8U6iYMMg5XyVzF5ldIsqF9Z4ql59GxtezLbsZg?purpose=inline)
+
+[Depth camera visualization - ROSDS Support - The Construct ROS Community](https://images.openai.com/static-rsc-4/5E-X5ksK0BvkNMfaJyFBJAkaD5R9VDoAICWjXs7UwKd0FArraBQxUbZu1EWK1Na8ivJHr80JjyokJDhOl8GlVdU2jUBeuEnxsa07HRNR33byWb1z53Sv7bOQ7hCbDs3kdgDt-NdCQYetirhAPVLNPaDvu5WOiXC5vvKuEB3a12Q?purpose=inline)
+
+[gazebo - ROS2 Humble Nav2 - Local and Global costmap not published - Robotics Stack Exchange](https://images.openai.com/static-rsc-4/DUBiXLRbgJ0MvzNXWz445LCqROIEhyjO8xKcczqrRGLtSpsFAjiQouJjoyXWrZ2lctAa65D2n5hWn6YKmrGNd1hDKXvSnbHo5wFHhoCTqPhSPZ2oeHB2zCxFMcQkInYju1o-qbtMWisbxa8fVvQ7wrbzpbCXs3_L4DywxyyLMTU?purpose=inline)
+
+### **Project simulasi**
+
+Membuat:
+
+- Chassis AGV.
+- Roda differential drive.
+- Physics simulation.
+- Sensor LiDAR virtual.
+- Sensor IMU virtual.
+- Obstacle.
+- Ruangan atau warehouse.
+
+### **Pengujian**
+
+Robot virtual dapat:
+
+- Maju dan mundur.
+- Belok.
+- Menghindari obstacle.
+- Menerima `/cmd_vel`.
+- Mengirim odometry.
+- Menghasilkan scan LiDAR virtual.
+
+### **Output**
+
+Robot memiliki model digital yang bisa digunakan untuk mengembangkan sistem autonomous tanpa harus terus-menerus menguji hardware fisik.
+
+# **Fase 4 — Menjadi robot autonomous**
+
+## **Tahap 9: Odometry dan localization dasar**
+
+**Target:** Robot mengetahui estimasi posisi dan pergerakannya.
+
+Robot menggunakan feedback encoder untuk memperkirakan pergerakan.
+
+### **Estimasi pergerakan AGV**
+
+X PositionY Position
+
+00,250,50,7510s2s4s6s8s10s
+
+Ilustrasi lintasan estimasi, bukan data aktual robot.
+
+### **Materi**
+
+- Differential drive kinematics.
+- Wheel radius.
+- Wheel separation.
+- Encoder tick.
+- RPM.
+- Linear velocity.
+- Angular velocity.
+- Odometry.
+- Coordinate frames.
+
+### **ROS topics**
+
+```
+/odom
+/tf
+/tf_static
+/joint_states
+```
+
+### **Project**
+
+Robot bergerak dengan command:
+
+- Maju 1 meter.
+- Mundur 1 meter.
+- Berputar 90°.
+- Berputar 360°.
+
+Kemudian membandingkan estimasi jarak robot dengan jarak aktual.
+
+### **Output**
+
+Robot dapat mengestimasi posisi dan orientasi, walaupun belum mengetahui posisi absolut dalam ruangan.
+
+## **Tahap 10: LiDAR & SLAM — membuat peta**
+
+**Target:** Robot dapat mengamati lingkungan dan membuat peta.
+
+[Robot Auto Mapping using Nav2 SLAM Toolbox | by Jiayi Hoffman | Medium](https://images.openai.com/static-rsc-4/1WNoG5ivNxHok4A9Mir7cXLj9bQ-IcRA8VC-w5AJczacJ7lFjL5AfFH1qFm1waApbruHclV680zcw-fPkhpCcVT0ywrqFA26J3DtI3JRs8tlMnFaRMVxsPFcReE-NHfww34HFJy-VDsbjOJ_RZfWmwSBhumZ49wOway_A4m3nzg?purpose=inline)
+
+[sick_scan_xd — sick_scan_xd: Jazzy 3.9.0 documentation](https://images.openai.com/static-rsc-4/FAfeHurKdtPdfVGZMHEV1tk_pKWyS0twOvomsoOJC4av6SCqnbmhl_2dYJY0ujV6I7WRDPVPhAXhQ87Hr4CjT9GS5YlyP9HO-8O8kjZQS7I33x8mtqZdq94oS_4D24-OclmrDiYkA8hXs_BbFGVoopcPYg29XX9ew3XdNxExVvU?purpose=inline)
+
+[omorobot](https://images.openai.com/static-rsc-4/sfZHOBtOfIcvyxEnMFaLb6nnqdomIENRwhM5XNcCrZHSg6xxgQNSpDVEgcY2DXa-XgQpyK2Z16YqmWnzIgxeGbt0-lq4o1c9SbBclF5hkADo5eVrQmzottm-q0pTbtl8JhxX7Af0-wnHF0a1kf7nOpPk3hLyUrqggWpHbdGlgTw?purpose=inline)
+
+[ros2 - Lidar shows very few points. RPLIDAR A2M8 - Robotics Stack Exchange](https://images.openai.com/static-rsc-4/BGKFHsLais3eSAgB8ubWcSK0QDlkaafg2xJ-6XeGdHGXSk8YxtZ8-1-Fb5EB7uBBnwmC7muLyYIZZoxN6aOSaqFAvxd7Gm9zj4_qAUsDCBd7dsGPt04peuzxGGW2Yb0NBtK1cszINqV8FJG7wptvTpVLdPONk-XotELkWdLjY3Q?purpose=inline)
+
+[360 Degree Laser Scanner Development Kit (RPLIDAR) - General Discussions - RobotShop Community](https://images.openai.com/static-rsc-4/ApCb5B9esQ1gt0dlekP2G6FfMiTCtYJLnT5rlCJ0mb-NePEixEtb9sISQmPVPMbyCJKMFzZTMQYOas6m_nwaX-ndiL1yhcpCZdB9dD_pVHip58bNDIv_c68n8kOb1ww6KuRvLg0EClcrxae4z52oZmDlorWn372p07Krk3TIEZA?purpose=inline)
+
+### **Hardware yang dibutuhkan**
+
+- 2D LiDAR.
+- Raspberry Pi yang memadai.
+- Encoder roda.
+- IMU.
+- Chassis yang stabil.
+
+### **Software**
+
+- LiDAR ROS driver.
+- SLAM Toolbox.
+- RViz2.
+- TF2.
+- Odometry.
+
+### **Project**
+
+1. Robot bergerak manual di area pengujian.
+2. LiDAR memindai dinding dan obstacle.
+3. Data scan dikombinasikan dengan odometry.
+4. SLAM menghasilkan map.
+5. Map disimpan.
+6. Robot menggunakan map tersebut untuk navigasi.
+
+### **Output**
+
+Peta 2D ruangan dalam bentuk occupancy grid, misalnya:
+
+```
+warehouse_map.yaml
+warehouse_map.pgm
+```
+
+Peta tersebut akan digunakan oleh autonomous navigation.
+
+## **Tahap 11: Autonomous navigation menggunakan Nav2**
+
+**Target:** Robot dapat menerima tujuan dan merencanakan perjalanan sendiri.
+
+[Nav2 Configuration in ROS 2: Costmaps & Planner Tuning](https://images.openai.com/static-rsc-4/uYhVfNkkiduS332C5JpEKV3xuJbpIam8Q8AXsC-tKf6pWOc93SsYVuu8Hdj7dRWQUAxfNn179oPrNAWYjDYMy2RHtUeBV1IHJuwm736FdI4F0CGVL-uZjpBDbSd5bBQtfJ9XSjHcGbb8J-kmKRuurhxlcHEvjap0PXkr4LIAnUU?purpose=inline)
+
+[Autonomous Navigation (Gazebo) - OriginBot智能机器人开源套件](https://images.openai.com/static-rsc-4/H1FIRKLdsBaOUZ-lGTCg-ReVGcc7VN1TvVYAf610HNS-AesYAfVHbu9riCEpUKvz6wv6_V_jTY6FulLh0NCREYYdxIkIZUMzD45BEpLJdfhu3ITLed-29kwAAC2Yhb6-AOO4-dP-AAPcGLLlzCqBiVd21CIUVrCgIMrd0_mKdVw?purpose=inline)
+
+[Nav2 Costmaps Explained | Global Costmap, Local Costmap,](https://images.openai.com/static-rsc-4/0EhkhV9TsLC2vox8DxsilOBa222FF0RgqzsXHYSbFwIATRF1zIpXWQw4ADGPhZXSXeNa4dnSlcpIRczBpgQuXrdFldDzlTVcOO-G_wrv07l8Wivdpd3tWTZm9qClJfupHLVNi8AB5wa66cxwtPvBnyX-k6_qpctpTGXlLuPpwJM?purpose=inline)
+
+[ROS2로 turtlebot3 제어하기 3장. Nav2 이해하기와 파이썬 환경설정](https://images.openai.com/static-rsc-4/FO0nbCGXsJ5w08lccnCwpIQl3Qzld6z9wYSN5wKIeoQOg3AmfyrsGF6Ni7U4WyDbTeAhlpLlyBYnLDbwRMXmrvPxF5BRFygebn0MK5z7MWHnfRWm3eY0mFblANri-geMd1ST7ac7rkGn7qp52sMY_RD6GtalVpJy78d_TPNKaV0?purpose=inline)
+
+[Single Robot: Amazon Warehouse - Robotics Academy](https://images.openai.com/static-rsc-4/e3WpFfGGvt-tIerpRV8I887aIM8WqMpL_Hm-yGaczajB3D6aSTEd2vrmIR6g6uveltQXmYi3Ev5jRMxPivZhGuVj6BTaRTenvJa8QUDSRpLLO9PfgivfUAggomTBQB-I8BQZ_IyqVUAz9JWWrtG3JUCj-KcpYtO4HORVxOsccis?purpose=inline)
+
+[ROSCon 2025: Nav2 Route Planning & Tracking | Open Navigation LLC](https://images.openai.com/static-rsc-4/W_eAKS1MazvySs01nIR0u5Wzp3dBeMzLsS4OE6FcQfI6YqTdUCUXLYUk8YruoPb_ruag4nwG9WsZPvFOqlLfHvRycfWz0bUuXwoMP4kMLd6rLCDMZ3B8J8UWS3m_Bnt9kQyxZOA9IZrKKsegTisFMVDTd5xSu6tWNriatrVds4U?purpose=inline)
+
+[Problem : ROS2 Navigation Sample with Isaac-sim-5.0-full - Isaac Sim - NVIDIA Developer Forums](https://images.openai.com/static-rsc-4/XKNVSWDfvOvPxeYzN6OP_tMuD821HoQkdTSKg4nDRtYlvCZACP341Y__hrzxzjacSi7DvbodxgqiP7Z55JEjee6nUI73A8ivdjp_wQ15qeY9eRMAmXq58RcfH20UNLebzgaff-xVpJPqalI7S_lVniQ1st18dplVAjN6YAek7Vo?purpose=inline)
+
+### **Materi**
+
+- Localization.
+- Map server.
+- AMCL.
+- Costmap.
+- Planner.
+- Controller.
+- Behavior tree.
+- Recovery behavior.
+- Obstacle avoidance.
+- Goal pose.
+
+### **Sistem navigasi**
+
+```
+          Map
+           │
+           ▼
+     Localization
+           │
+           ▼
+      Current Pose
+           │
+           ▼
+     Navigation Goal
+           │
+           ▼
+       Nav2 Planner
+           │
+           ▼
+       Path Planning
+           │
+           ▼
+    Nav2 Controller
+           │
+           ▼
+       /cmd_vel
+           │
+           ▼
+       AGV Robot
+```
+
+### **Project**
+
+Robot bisa diperintahkan:
+
+- Pergi ke titik A.
+- Pergi ke titik B.
+- Menghindari obstacle.
+- Berhenti saat ada kondisi berbahaya.
+- Mengubah tujuan.
+- Kembali ke titik home.
+
+### **Output**
+
+Robot sudah dapat melakukan navigasi autonomous dalam area yang sudah dipetakan.
+
+# **Fase 5 — AGV final integration**
+
+## **Tahap 12: Testing dan finalisasi**
+
+**Target:** Menggabungkan seluruh sistem menjadi robot AGV yang dapat digunakan untuk demonstrasi dan pengujian terstruktur.
+
+### **Fitur final**
+
+Manual control
+
+Automatic navigation
+
+Mapping
+
+Obstacle detection
+
+Encoder & odometry
+
+LiDAR
+
+IMU
+
+Battery monitoring
+
+Wireless telemetry
+
+Mission destination
+
+Emergency stop
+
+Communication watchdog
+
+System diagnostics
+
+### **Mode operasi robot**
+
+| Mode       | Fungsi                        |
+| ---------- | ----------------------------- |
+| Manual     | Dikendalikan operator         |
+| Autonomous | Robot bergerak menuju tujuan  |
+| Mapping    | Robot membuat peta            |
+| Docking    | Robot menuju titik parkir     |
+| Mission    | Menjalankan urutan tugas      |
+| Emergency  | Sistem menghentikan penggerak |
+
+### **Contoh mission**
+
+```
+MISSION START
+     │
+     ▼
+   CHECK SYSTEM
+     │
+     ▼
+  GO TO STATION A
+     │
+     ▼
+  WAIT FOR LOAD
+     │
+     ▼
+  GO TO STATION B
+     │
+     ▼
+  UNLOAD
+     │
+     ▼
+ RETURN TO HOME
+     │
+     ▼
+MISSION COMPLETE
+```
+
+## **6. Timeline belajar dan pengerjaan**
+
+## **Estimasi 16 minggu**
+
+0123Linux & setupROS basicsMotor & ESP32TeleoperationSensorsURDF & simOdometrySLAMNav2Final test
+
+| Minggu | Fokus                      | Hasil                  |
+| ------ | -------------------------- | ---------------------- |
+| 1      | Linux & Raspberry Pi       | Pi online, SSH         |
+| 2      | Instalasi ROS 2            | ROS aktif              |
+| 3      | Node, Topic, Service       | Komunikasi ROS         |
+| 4–5    | ESP32, motor, encoder, PID | Motor controller       |
+| 6      | Teleoperation              | Robot bergerak via ROS |
+| 7      | Sensor integration         | Telemetry              |
+| 8–9    | URDF & Gazebo              | Robot virtual          |
+| 10     | Odometry                   | Estimasi posisi        |
+| 11–12  | LiDAR & SLAM               | Peta ruangan           |
+| 13–14  | Nav2                       | Autonomous navigation  |
+| 15–16  | Integrasi & testing        | AGV prototype          |
+
+## **7. Roadmap pembelian hardware berdasarkan tahapan**
+
+Jangan membeli seluruh komponen sekaligus. Beli hardware mengikuti milestone yang sedang dikerjakan.
+
+[Técnico em Eletrônica - Placas Eletrônicas | Venda, Reparo e Retrofit - Ferramentas de Construção - Vila Santa Alice, Duque de Caxias 1367117409 | OLX](https://images.openai.com/static-rsc-4/FSs_vd5p_AHmjZeC3EsDkfIhdVc405XzKgrPSV-wdEvLdEgWTYhNpJCtSogQArl87uDQP5mSiYar1dN9f3BhAW9hlR7sKUjueROsBhAPzUVSvHhtLo7-wiV1DDJiMQfM0aTbaamvIXnvYLM1YcxlIi3KnPMfurRJFv7TMSqHEDc?purpose=inline)
+
+**Paket 1 — Robot Brain**
+
+Raspberry Pi Zero 2 W, ESP32, MicroSD, power supply, kabel komunikasi.
+
+Mulai belajar ROS 2
+
+[Buy Chassis Rectangle 2WD 2-wheel robot chassis Botland - Robotic Shop](https://images.openai.com/static-rsc-4/VF7hf_iu-20-9DktQo0n9Tvv41M4zqs4vRKcHRhVKulU4JUR6EC40hdOGI5qDlsmMPEem32CCeLMO3dxjFblAhBVkVz769YRqPhN_P-QaofdkEe96UEolQZcqsvb0qQufp_u0SPO1DNLdzOPtp4D4tLfYSazLJm0tQfVlhgIzhU?purpose=inline)
+
+**Paket 2 — Robot bergerak**
+
+Chassis, motor encoder, roda, caster wheel, driver motor, baterai, fuse, emergency stop.
+
+Teleoperation & PID
+
+[Robotics – Avinya Edutech](https://images.openai.com/static-rsc-4/TlBFllXdElW5fzKHri5OD7QccsqPsdDq0yCvMqMDBeMMpHDG0rQ_gWGuyxDy4c86dDL5UMwV1vDD0Xhubfmf9zFzLkHDwfi1DCFMS95MOjRb-qjhnV6bIzDsbt5CycafVdNoDKNnExmPy9OUjIbR00JKND15FORAKJIoUhuQG-E?purpose=inline)
+
+**Paket 3 — Sensor**
+
+Ultrasonik, IMU, battery monitor.
+
+Telemetry & odometry
+
+[RPLiDAR A1M8 360 Degree Laser Scanner Kit - 12M Range (SE-110991065)](https://images.openai.com/static-rsc-4/WcWFTPITKGWpOohZxg9qC_cA8jnCLOddIxrj9eODdyvkGSSs2KQqCRrue93xw5fcgqPxCs0_3jqe1_v4yo6Oj1fp5U0fNYPyCy9xTk11z714FXb9AazS-F3cfeyR-ygkrYgxeet5PSHbr0w3Mgq9CUt4Sp0cUacF8wT_t3_bGoo?purpose=inline)
+
+**Paket 4 — Autonomous**
+
+LiDAR 2D, mounting, Raspberry Pi yang lebih powerful jika diperlukan.
+
+SLAM & Nav2
+
+## **8. Strategi hardware yang paling saya sarankan**
+
+Untuk menghindari pembelian yang sia-sia, lakukan migrasi kemampuan komputasi berdasarkan tahap:
+
+**Level A — Learning**
+
+## **Raspberry Pi Zero 2 W + ESP32**
+
+ROS 2 dasar, node, topic, serial communication, motor command, sensor sederhana.
+
+**Level B — Prototype AGV**
+
+## **Raspberry Pi 4 + ESP32**
+
+Motor control, sensor fusion, odometry, telemetry, robot model, simulasi, integrasi hardware.
+
+**Level C — Autonomous AGV**
+
+## **Raspberry Pi 5 + ESP32**
+
+LiDAR, SLAM, localization, Nav2, obstacle avoidance, mission planner.
+
+Zero 2 W tetap bisa menjadi komputer pembelajaran dan node ringan, tetapi saat kita masuk ke SLAM, Nav2, serta proses sensor yang lebih berat, kita harus mengukur penggunaan CPU, RAM, dan kestabilan sistem. Jangan memaksakan semua komponen autonomous pada Zero 2 W. ROS 2 menyediakan konfigurasi instalasi ARM64 melalui Ubuntu atau Docker pada Raspberry Pi OS 64-bit.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://repo.test.ros2.org\&sz=32)
+
+ROS 2 Documentation: Jazzy documentation+1
+
+
+
+## **9. Target akhir proyek**
+
+Kita akan menargetkan robot seperti ini:
+
+[Introducing OpenBot Waffle: An Open-Source Robotics Platform  | ICI Innolabs](https://images.openai.com/static-rsc-4/gjgeEFKHuVQhRnQTlKo_oRYXAHXH23J-YJjjYQUXKLLpuU0YDOPbvZ2YOwuZ9-oRfOewZy7H5PJXizgprBKWaZEkiSxI2aOqjviLO3y8ryzkSmgol6FapAKY6TW95tYmN-8SIpZQqoALiw05DBfjmpOKz8IoBdL5a2gUxoiVVU8?purpose=inline)
+
+[Designing a Mobile Robot for Indoor Transportation: Common Hardware and Software Challenges - Intermodalics](https://images.openai.com/static-rsc-4/QgjEVr4vnxuCPkwh5h14-jT6GVxcrUi1Cfu3pc095iLo0MpHMPdHw1UOr9Od98itz6E0IX-Qwx096tsdvTSe6ylgQ4DEjV9fbZjOo3w6zQG23MxzEsyHX7q-I_r3oKapA-vvKYtGMixZXkwPOm1QxtB2iKsCp7pk0MxB9tn-meY?purpose=inline)
+
+[Smart warehouse.Self driving AGV with forklift carrying container box beside conveyor  loads an autonomous intralogistics robot carrying a parcel Distribution Warehouse With Automated Guided Vehicles And Robots Working On Conveyor Belt](https://images.openai.com/static-rsc-4/Jb-bW54_7q1Yn902Ko9XMD94Z4_M-AIsVIdhJ_BrhZvjF61TzJFPqJqOjgLRSOl-JFPCQCGxOuVZKlSyuFsK5wsc9yQHUhPY0FJ6Lhat27r4QFc34tbzBw_c8fkBnNZVz821HrRPWFhn-Nc4IuvS9DpQwthUWUjKMiTbYiNTKqunM15jxUKsDcbewet4x2zH?purpose=inline)
+
+[台車ロボット用 LRFオプション（TG30） 発売 | ヴイストン株式会社のプレスリリース](https://images.openai.com/static-rsc-4/wBpjKhlQlNxcWv8bKdRip2Oiuh2-0hnqbR9vsdGhPJoa_okaj-1Kx4uEqNyww1FY-IfU7Wkg1EcGkQK_agsxf3S4fXc1I59XErqeycs19JFfGhb07cZojEoVJrhQfwiTVz2maGNireExvDk9aTUiI4m5CxZfmPlJTLQDgn64bAc?purpose=inline)
+
+[mapping - Very Poor Map Quality Using Slam Toolbox - Robotics Stack Exchange](https://images.openai.com/static-rsc-4/JGbgjAAO-aCQEsrIyHDmNe5hEQTHBHsA-0xFWhrCixsBj69-3xqU6oDrgerxWbJOaDa6Ovx1h2GuKEWA5mlVjhaE96Vl0XC6lGpJbgEP0d7S3typl4Ad2lfNaDNhrweYv-eJYV9bnt8p9AEnclg46YFxbGLnPg6gL8e_wAF69uU?purpose=inline)
+
+[Indoor Autonomous Mobile Platform | Hackaday.io](https://images.openai.com/static-rsc-4/59yUR8g6ebMOf3rgncyYSnhOBEe1qziw33T1Emu98YQ2CbpsTHsR5WuMH5r42iVsrOE9VBMAbgyz6pEL9o9VZdC5VsDS64DO_-k7Qgtj8CHFOxVwPXkYiZzySkjdf5nkJ4FwFiy2Xuc4-O0hoz_1_o3Gibt2U4UVS9tCrKzIjr8?purpose=inline)
+
+[building kit system – item](https://images.openai.com/static-rsc-4/0bw1BPq6C7BsPlnDhSc5vYFDWVAP1-6z9DRRW1CIQe0H4RplynWCvBUBJJYt0WgZUcG0d3dnkWRq73lcT44Bk93nTzFy3AMoT4XrugdN2j8ctyjosT3Hr7EHRSw0tJVv__b3fI9b__s_uTRcnHVctIWqm-OiEi780JjPPLjA4AE?purpose=inline)
+
+[Tam Otomatik Yüksek Yük Alanlı Akıllı Depo AGV Taşıma Robotları-Çin'inTam Otomatik, Akıllı Yüksek Yük Kapasitesi](https://images.openai.com/static-rsc-4/zl0SwCAs93bss1ajC0ZFMRbERLonL-XSvzB1UliFmrnGNzR4iHrr9ZR8pXIarlT-Rdqhyj1qOffHzxocpPGX8VlXObElBFCXVYfrEAyzsjGOMCMsvFR0ZyQzqezsUBZsd6zRA2At1Xqih6rith96P8TBUZm2zfM4gfNFjeqGGRY?purpose=inline)
+
+[Automated Warehouse Management System | project](https://images.openai.com/static-rsc-4/Zg5k7hpdwurpTvGaxVGyo61TCa6KhSHKUx_GU_ToNqLLbvOkDmXGwRvJWmhTlyj-ffq_oG0pcj0gDdrOjHQlTmKDQujNWFX4_Y6r4H5Qgbjf2_yq2M2Ntrfg_kMx271EKYqW8XP7a_faYzUrkcthCuBm3axs06mHcEobq-OvDqQ?purpose=inline)
+
+[Research - Jiawei Chen](https://images.openai.com/static-rsc-4/RCN3MmrJbDJxuJ7yZUjPrtrDVVgsRlP4D5LGs-a13K-DDMDtqmfujskLoTt7HcY0yl4DmM8crQ6iMmmV60E7fWnAS5V4_XZZfglpOdBQhclpEhTPnertqFDvoQuB6tvLsu8tx1cpsc5D2B1Rn0a97fhdHIP1gzRAnn845FLmTZU?purpose=inline)
+
+[ブライセン／東京都江戸川区に物流DX開発拠点を開設 ─ 物流ニュースのＬＮＥＷＳ](https://images.openai.com/static-rsc-4/ji7xxHVUU89IdMCIlcwutMZbKwde-YIcZgezMKHT7pNmAudadlovLwCZ9Et8YD-Gfc6-1rZNxnGxsankZqKBXZ-H_sfCNBzs_d8raJDzx8pb23tjffmT70uXKEQzhOKQbYG2mIVTOrLJPXS6RCCSMhE1i1fkReieZP3JEq1TIHE?purpose=inline)
+
+[Autonomous Mobile Robot Navigation in Sparse LiDAR Feature Environments | MDPI](https://images.openai.com/static-rsc-4/qJybxXmRJWWyKsGpOIK2bs--1p6vKVeVzWmik-hg0OhrY__cKP4aYI-uxgprBxPQuGy9pevYF-umQrHZIqzVEkR2K9_c8jbI9p2VOSYvc8ywN_4P1nzcOd7qsD3SMk58M38DbnV_6hL7hhwSoetOxItEfBcvrsWwuITiNAadYRM?purpose=inline)
+
+**AGV Prototype V1**
+
+- Robot chassis 2WD/4WD
+- Motor controller dengan PID
+- Encoder kiri dan kanan
+- ROS 2 sebagai middleware
+- ESP32 sebagai real-time controller
+- Teleoperation
+- Ultrasonik
+- IMU
+- Odometry
+- LiDAR 2D
+- SLAM
+- Mapping
+- Autonomous navigation
+- Obstacle avoidance
+- Mission A → B → Home
+- Dashboard monitoring
+- Emergency stop hardware
+- Communication watchdog
+
+Catatan: ini adalah target prototipe dan demonstrasi pengembangan. Untuk penggunaan di pabrik, nantinya diperlukan penilaian risiko, safety-rated sensor dan kontrol keselamatan, validasi braking, serta standar keselamatan AGV/AMR yang sesuai. Emergency stop dari prototipe saja tidak otomatis menjadikannya aman untuk operasi industri.
+
+## **10. Urutan pengerjaan kita secara nyata**
+
+Saya menyarankan kita **tidak langsung lompat ke LiDAR atau Nav2**.
+
+Urutan project yang kita kerjakan nanti:
+
+## **AGV ROS 2 — Development Checklist**
+
+Milestone 1 · Robot Brain
+
+Siapkan Raspberry Pi Zero 2 W
+
+Instal OS 64-bit
+
+Konfigurasi Wi-Fi & SSH
+
+Instal ROS 2 dan verifikasi
+
+Milestone 2 · ROS 2 Foundation
+
+Buat workspace
+
+Buat package pertama
+
+Buat publisher & subscriber
+
+Buat serial bridge
+
+Milestone 3 · Motor Control
+
+ESP32 motor controller
+
+Encoder
+
+PID
+
+Command ROS 2 ke motor
+
+Milestone 4 · Robot Navigation
+
+Sensor integration
+
+URDF
+
+Gazebo
+
+Odometry
+
+LiDAR
+
+SLAM
+
+Nav2
+
+Mission automation
+
+**Saran saya:** kita mulai dari Milestone 1 dengan Raspberry Pi Zero 2 W yang murah. Saya akan membimbing dengan format project nyata: diagram wiring, command terminal, source code lengkap, penjelasan fungsi, cara pengujian, dan troubleshooting di setiap tahap—sehingga setiap milestone harus berhasil dulu sebelum lanjut ke tahap berikutnya.

@@ -1,0 +1,261 @@
+URMK sebaiknya dijelaskan sebagai sistem identitas, keamanan, dan pemberian izin untuk mengoperasikan banyak robot menggunakan satu otoritas pemilik.
+
+Jangan langsung menjelaskannya dengan istilah kriptografi. Orang awam perlu memahami kegunaannya terlebih dahulu. Setelah itu, teknisi yang sedang belajar bisa memahami cara kerjanya.
+
+Saya akan membaginya menjadi dua tingkat penjelasan berdasarkan arsitektur URMK Model B Hybrid yang kita gunakan.
+1. Penjelasan URMK untuk orang awam
+Bayangkan seseorang memiliki sebuah perusahaan yang mempunyai 20 robot.
+
+Pemilik perusahaan ingin memastikan:
+- Hanya pemilik yang berhak memberikan izin kepada robot.
+- Tidak sembarang orang bisa mengoperasikan robot.
+- Setiap robot memiliki identitas sendiri.
+- Pemilik bisa mengatur banyak robot tanpa membawa kunci yang berbeda untuk setiap robot.
+- Robot yang sudah mendapat izin bisa bekerja meskipun USB pemilik dilepas.
+URMK adalah sistem yang mengatur semua hal tersebut.
+
+
+
+
+
+
+
+
+movel.ai
+
+
+Analogi sederhana: kunci perusahaan
+Bayangkan URMK seperti sistem keamanan sebuah perusahaan:1. Owner Master Key = Kunci utama pemilik
+   
+   Pemilik mempunyai kewenangan tertinggi untuk mengesahkan sistem dan memberikan izin.
+2. Fleet Operation Key = Kunci operasional
+   
+   Kunci yang telah disahkan pemilik dan digunakan untuk menerbitkan izin bagi robot.
+3. Robot Identity = Kartu identitas robot
+   
+   Setiap robot mempunyai identitas unik agar tidak tertukar dengan robot lain.
+4. Authorization Lease = Surat izin kerja
+   
+   Bukti bahwa robot tertentu telah mendapat izin melakukan pekerjaan dalam batas tertentu dan selama masa berlaku tertentu.
+
+Contoh kehidupan nyata
+Misalnya pemilik mempunyai tiga robot:
+
+Robot A
+
+ROBOT-001 · Mengantar barang
+
+Contoh
+
+
+
+Robot B
+
+ROBOT-002 · Patroli gudang
+
+Contoh
+
+
+
+Robot C
+
+ROBOT-003 · Membersihkan area
+
+Contoh
+
+
+Pemilik menggunakan Owner Master Key untuk mengesahkan Fleet Operation Key.
+
+Kemudian Fleet Operation Key memberikan izin kepada Robot A, B, dan C.
+
+Setelah izin lokal masing-masing robot diterbitkan dan diverifikasi, flashdisk boleh dilepas.
+
+Ketiga robot tetap dapat menjalankan tugas simulasi sesuai izin masing-masing.
+
+Jadi, pemilik tidak perlu terus-menerus menancapkan flashdisk agar robot yang sudah diotorisasi bisa bekerja.
+
+Itulah inti Model B Hybrid.
+
+2. Penjelasan untuk teknisi yang sedang belajar
+Sekarang kita masuk ke sisi teknisnya.
+
+URMK menggunakan konsep public-key cryptography, yaitu sistem pasangan kunci publik dan privat.
+
+Pada prototype kita, algoritma tanda tangan digital yang digunakan adalah Ed25519.
+A. Tiga lapisan identitas
+Layer 1
+Owner Master Key
+
+
+
+
+
+
+
+
+ocmsp.com
+
+
+- Private Key: rahasia milik Owner.
+- Public Key: digunakan untuk memverifikasi tanda tangan Owner.
+- Fingerprint: identitas ringkas dari public key.
+
+
+Layer 2
+Fleet Operation Key
+
+
+
+
+
+
+
+
+dustin.no
+
+
+- Dibuat sebagai pasangan kunci terpisah.
+- Manifest Fleet ditandatangani oleh Owner.
+- Private Fleet Key disimpan terenkripsi di USB.
+
+
+Layer 3
+Robot Identity
+
+
+
+
+
+
+
+
+flexqube.com
+
+
+- Setiap robot memiliki Robot ID.
+- Mempunyai pasangan public/private key sendiri.
+- Memiliki fingerprint dan izin lokal.
+
+
+B. Bagaimana proses autentikasi berlangsung?
+Teknisi perlu memahami enam proses berikut.
+1. Owner Authentication
+   
+   Owner memasukkan USB dan melakukan autentikasi. Sistem menggunakan mekanisme challenge-response untuk membuktikan penguasaan private key.
+2. Fleet Verification
+   
+   Aplikasi memeriksa tanda tangan Owner pada manifest Fleet menggunakan public key Owner yang dipercaya.
+3. Robot Registration
+   
+   Sistem membuat Robot ID dan identitas kriptografis unik untuk robot.
+4. Authorization
+   
+   Fleet Key menandatangani izin lokal yang mengikat izin ke identitas robot tertentu.
+5. Local Verification
+   
+   Robot memeriksa tanda tangan, identitas, lingkup izin, dan masa berlaku lease.
+6. Independent Operation
+   
+   Robot yang sudah memperoleh lease valid dapat bekerja tanpa USB tetap terpasang.
+C. Istilah teknis yang harus dipahami
+Istilah	Penjelasan sederhana
+Private Key	Kunci rahasia untuk membuat tanda tangan
+Public Key	Kunci untuk memverifikasi tanda tangan
+Fingerprint	Identitas ringkas public key
+Challenge-Response	Pembuktian bahwa pihak yang login benar-benar menguasai private key
+Digital Signature	Tanda tangan digital untuk membuktikan keaslian dan integritas data
+Robot ID	Identitas unik setiap robot
+Scope	Batas tindakan yang diizinkan
+TTL	Batas waktu berlakunya izin
+Revocation	Pencabutan izin atau kunci
+Audit Log	Catatan aktivitas sistem
+
+
+3. Gambaran keseluruhan arsitektur URMK
+Ini gambaran sederhana hubungan antarkomponen.
+OWNER MASTER KEY
+
+Otoritas utama
+
+Menandatangani manifest Fleet
+FLEET OPERATION KEY
+
+Penerbit izin operasional
+
+Menerbitkan authorization lease
+ROBOT A
+Lease
+Identitas lokal
+
+ROBOT B
+Lease
+Identitas lokal
+
+ROBOT C
+Lease
+Identitas lokal
+
+
+Verifikasi dan kebijakan lokal
+Setiap robot memeriksa izin sendiri
+
+Hal yang sangat penting: URMK bukan pengganti firmware robot, bukan sistem navigasi, dan bukan pengendali motor. URMK bertanggung jawab pada identitas, autentikasi, otorisasi, dan audit.
+
+4. Apa yang sudah bisa dilakukan aplikasi kita?
+Berikut perbedaan antara rancangan URMK dan prototype desktop v4.
+Fitur	Kondisi v4
+Owner Master Key	Ada
+Deteksi USB	Ada
+Fleet Operation Key	Ada
+Verifikasi manifest Owner	Ada
+Robot Identity	Simulator
+Authorization Lease	Simulator
+Operasi setelah USB dilepas	Simulasi
+Sinkronisasi revocation jaringan	Belum ada
+Robot fisik dan controller	Belum ada
+Emergency Stop hardware	Belum ada
+
+Jadi, teknisi yang mempelajari URMK harus memahami bahwa aplikasi v4 adalah prototype untuk mempelajari dan menguji alur keamanan. Belum boleh dianggap sebagai sistem yang siap mengendalikan robot produksi.
+
+5. Kurikulum belajar URMK untuk teknisi pemula
+Saya menyarankan teknisi belajar secara bertahap, bukan langsung mempelajari seluruh kode.
+URMK Learning Path
+1. Tahap 1 — Pengenalan sistem
+   
+   Memahami tujuan URMK, Owner, Fleet, Robot ID, dan konsep otorisasi.
+   Mulai dari sini
+2. Tahap 2 — USB dan manajemen kunci
+   
+   Memahami struktur USB, private/public key, passphrase, dan trusted key.
+3. Tahap 3 — Kriptografi dasar
+   
+   Memahami Ed25519, fingerprint, digital signature, dan challenge-response.
+4. Tahap 4 — Robot authorization
+   
+   Belajar membuat robot, menerbitkan lease, scope, TTL, dan revoke.
+5. Tahap 5 — Pengujian keamanan
+   
+   Menguji USB dicabut, kunci salah, lease kedaluwarsa, dan identitas robot yang tidak cocok.
+6. Tahap 6 — Integrasi robot
+   
+   Mempelajari robot agent, controller, komunikasi, sensor, dan sistem keselamatan secara terpisah.
+
+6. Contoh cara menjelaskan URMK dalam presentasi
+Berikut narasi singkat yang bisa digunakan ketika memperkenalkan proyek kepada orang lain:
+Mengenal URMK — Universal Robot Master Key
+URMK adalah sistem keamanan dan manajemen otorisasi yang dirancang untuk mengelola identitas serta hak operasional banyak robot melalui satu otoritas utama.
+
+Dalam sistem URMK, pemilik memiliki Owner Master Key yang menjadi identitas dan otoritas tertinggi. Dengan otoritas tersebut, pemilik dapat mengesahkan Fleet Operation Key yang bertugas menerbitkan izin operasional kepada robot.
+
+Setiap robot memiliki identitas unik sehingga sistem dapat membedakan satu robot dengan robot lainnya. Sebelum menjalankan tugas yang dilindungi, robot harus memiliki otorisasi lokal yang valid.
+
+Keunggulan konsep Master Key Hybrid adalah robot yang telah menerima dan memverifikasi izin dapat beroperasi secara mandiri tanpa harus terus terhubung dengan USB Master Key.
+
+URMK bukan sekadar aplikasi untuk mengunci robot. URMK merupakan fondasi manajemen identitas, kepercayaan, otorisasi, dan audit dalam ekosistem robot multi-perangkat.
+
+Tujuan jangka panjang: membangun satu sistem otoritas yang memungkinkan pemilik mengelola banyak robot secara terstruktur, terukur, dan aman.
+
+
+
+
+Saran saya: jadikan materi ini sebagai modul pengenalan URMK, kemudian buat modul praktik berikutnya yang mengajak teknisi membuka aplikasi v4 dan mencoba sendiri proses Owner Login → Fleet Verification → Register Robot → Authorize → USB Removal. Dengan begitu mereka tidak hanya mengerti teorinya, tetapi juga memahami bagaimana URMK bekerja.

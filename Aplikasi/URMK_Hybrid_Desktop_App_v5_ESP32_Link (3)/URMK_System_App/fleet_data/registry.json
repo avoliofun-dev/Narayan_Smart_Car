@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "robots": [
+    {
+      "robot_id": "NR-2002CDD8CBB0",
+      "name": "Jaka",
+      "identity_fp": "2731:94d2:f5ed:ab29:73e8:58e7",
+      "public_pem": "LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUNvd0JRWURLMlZ3QXlFQXFUckNhU0VxUXVraEsrNnh5Q0NhN2dTUVFJRHR2STNVUWhoZmV5WWswRXc9Ci0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLQo=",
+      "x": 1,
+      "y": 1,
+      "status": "LOCKED",
+      "task": "Standby",
+      "authorization": null,
+      "distance": 0,
+      "battery": 100,
+      "created_at": 1796574635,
+      "kind": "esp32",
+      "hw_id": "NR-2002CDD8CBB0",
+      "transport": "usb",
+      "target": "COM6",
+      "link_key_fp": "8785:0642:855f",
+      "identity_verified": false,
+      "last_seen": 1796704378
+    },
+    {
+      "robot_id": "NR-F4BF2234E3EC",
+      "name": "Narendra",
+      "identity_fp": "364d:32a7:b483:ce6e:3780:4561",
+      "public_pem": "LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUNvd0JRWURLMlZ3QXlFQVA3dlhTcVltT0VjN2hoQUZLZkNyQUl6cGlhZXhXMWN4Y0E1L21RVndMOXc9Ci0tLS0tRU5EIFBVQkxJQyBLRVktLS0tLQo=",
+      "x": 2,
+      "y": 1,
+      "status": "LOCKED",
+      "task": "Standby",
+      "authorization": null,
+      "distance": 0,
+      "battery": 100,
+      "created_at": 1796576990,
+      "kind": "esp32",
+      "hw_id": "NR-F4BF2234E3EC",
+      "transport": "bt",
+      "target": "COM12",
+      "link_key_fp": "1035:197b:dee2",
+      "identity_verified": true,
+      "last_seen": 1796620216
+    }
+  ],
+  "revoked_fleets": []
+}

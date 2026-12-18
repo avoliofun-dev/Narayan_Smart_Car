@@ -1,0 +1,60 @@
+Siap. Saya akan menjadikan **URMK Hybrid Tahap 1** sebagai implementasi berikutnya berdasarkan keputusan desain yang sudah kita sepakati.
+
+Namun, ada kendala saat menyiapkan file: fitur pemrosesan data/Python sedang mencapai batas penggunaan sementara. Ketersediaannya diperkirakan kembali sekitar 23 jam lagi, tetapi itu bukan jaminan. Jadi, **file aplikasi Hybrid Tahap 1 belum berhasil dibuat atau diperbarui**. ZIP URMK sebelumnya masih merupakan versi lama, belum memiliki implementasi tiga lapisan kunci ini.
+
+### **Spesifikasi implementasi URMK Hybrid Tahap 1**
+
+**1. OWNER MASTER KEY**
+
+Administrasi
+
+- Mendaftarkan robot baru.
+- Membuat Fleet Operation Key.
+- Mengganti dan mencabut kunci.
+- Mengotorisasi pembaruan dan maintenance.
+
+**2. FLEET OPERATION KEY**
+
+USB fisik
+
+- Satu flashdisk untuk armada.
+- Menjadi syarat robot memasuki mode operasi.
+- Harus membuktikan keaslian secara kriptografis.
+- Harus tetap terpasang selama operasi.
+
+**3. ROBOT IDENTITY**
+
+Unik per robot
+
+- Setiap robot memiliki identitas kriptografis sendiri.
+- Identitas terikat pada Fleet Key dan Owner.
+- Robot lain tidak dapat menggunakan identitas tersebut.
+
+### **Perilaku yang akan diuji**
+
+| Skenario                                 | Hasil yang diharapkan  |
+| ---------------------------------------- | ---------------------- |
+| Master Key valid saat administrasi       | Diizinkan              |
+| Master Key dicabut setelah administrasi  | Tidak mengganggu robot |
+| Fleet Key valid + identitas robot cocok  | Robot aktif            |
+| Fleet Key salah                          | Robot terkunci         |
+| Identitas robot tidak cocok              | Robot terkunci         |
+| Fleet Key dicabut saat operasi           | Prosedur berhenti aman |
+| Robot restart dengan Fleet Key terpasang | Verifikasi ulang       |
+| Update sistem                            | Memerlukan Master Key  |
+
+### **Fitur aplikasi yang akan dibangun**
+
+1. Dashboard status tiga lapisan kunci.
+2. Pembuatan Owner Master Key.
+3. Pembuatan Fleet Operation Key pada flashdisk.
+4. Registrasi dan pengelolaan identitas setiap robot.
+5. Deteksi USB yang terpasang dan tercabut.
+6. Challenge-response dan verifikasi tanda tangan digital.
+7. Robot Simulator dengan kondisi operasi nyata yang disimulasikan.
+8. Audit log dan pengujian kunci salah, kunci dicabut, serta USB dilepas.
+9. Panduan instalasi dan persiapan flashdisk.
+
+**Catatan keamanan:** Tahap 1 menggunakan flashdisk USB biasa dengan autentikasi kriptografis berbasis file. File dapat disalin, sehingga belum setara dengan hardware security key yang memiliki perlindungan anti-kloning. Kita akan menjadikan itu batasan yang terdokumentasi, bukan mengklaimnya sudah aman untuk robot fisik.
+
+Targetnya adalah satu paket aplikasi Windows yang bisa dijalankan, diuji dengan beberapa identitas robot simulasi, dan menjadi fondasi integrasi hardware berikutnya.
